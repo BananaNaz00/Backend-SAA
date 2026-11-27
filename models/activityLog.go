@@ -6,7 +6,7 @@ import (
 )
 
 type ActivityLog struct {
-	Id                  int    `json:"id"`
+	IdActivity          int    `json:"idActivity"`
 	IdKomoditasLahan    int    `json:"idKomoditasLahan"`
 	IdKategoriAktivitas int    `json:"idKategoriAktivitas"`
 	TanggalWaktu        string `json:"tanggalWaktu"`
@@ -33,10 +33,9 @@ func DataActivityLog() (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdKomoditasLahan, &obj.IdKategoriAktivitas, &obj.TanggalWaktu, &obj.DeskripsiSingkat)
+		err = rows.Scan(&obj.IdActivity, &obj.IdKomoditasLahan, &obj.IdKategoriAktivitas, &obj.TanggalWaktu, &obj.DeskripsiSingkat)
 		if err != nil {
 			return res, err
 		}

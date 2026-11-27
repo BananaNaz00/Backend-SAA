@@ -10,6 +10,7 @@ type InspeksiAlat struct {
 	IdInventory  int    `json:"idInventory"`
 	IdStatusAlat int    `json:"idStatusAlat"`
 	Catatan      string `json:"catatan"`
+	CreateAt     string `json:"createAt"`
 }
 
 type InputInspeksiAlat struct {
@@ -25,7 +26,7 @@ func DataInspeksiAlat() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idInspeksiAlat, idInventory, idStatusAlat, Catatan FROM inspeksialat WHERE deleteAt IS NULL"
+	sqlStatment := "SELECT idInspeksiAlat, idInventory, idStatusAlat, Catatan, createAt FROM inspeksialat WHERE deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -34,7 +35,7 @@ func DataInspeksiAlat() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdInventory, &obj.IdStatusAlat, &obj.Catatan)
+		err = rows.Scan(&obj.Id, &obj.IdInventory, &obj.IdStatusAlat, &obj.Catatan, &obj.CreateAt)
 		if err != nil {
 			return res, err
 		}
@@ -53,7 +54,7 @@ func SimpanInspeksiAlat(in InputInspeksiAlat) (Response, error) {
 	var res Response
 
 	con := db.CreateCon()
-	sqlStatement := "INSERT INTO inspeksialat (idInventory, idStatusAlat, catatan, createAt) VALUES (?, ?, ?, NOW())"
+	sqlStatement := "INSERT INTO inspeksialat (idInventory, idStatusAlat, catatan, createAt) VALUES (?, ?, ?, NOW()"
 
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {

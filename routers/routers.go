@@ -21,9 +21,12 @@ func Init() *echo.Echo {
 
 	//user
 	e.GET("/user", controllers.DataUser)
-	e.PUT("/user", controllers.UpdateProfile)
-	e.DELETE("/user/:di", controllers.DeleteUser)
-	e.Static("/foto/user", "Foto Ktp User")
+	e.GET("/investor", controllers.DataInvestor)
+	e.GET("/penanggungjawab", controllers.DataPenanggungJawab)
+	e.PUT("/user/:id", controllers.UpdateProfile)
+	e.DELETE("/user/:id", controllers.DeleteUser)
+
+	e.Static("/foto/ktp", "Foto Ktp User")
 
 	e.GET("/activitylog", controllers.DataActivityLog)
 	e.POST("/activitylog", controllers.SimpanActivityLog)

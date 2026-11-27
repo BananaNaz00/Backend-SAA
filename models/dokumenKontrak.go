@@ -6,7 +6,7 @@ import (
 )
 
 type DokumenKontrak struct {
-	Id                 int    `json:"id"`
+	IdDokumenKontrak   int    `json:"idDokumenKontrak"`
 	IdInvest           int    `json:"IdInvest"`
 	NomorKontrak       string `json:"NomorKontrak"`
 	NamaDokumen        string `json:"namaDokumen"`
@@ -42,7 +42,7 @@ func DataDokumenKontrak() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdInvest, &obj.NomorKontrak, &obj.NamaDokumen, &obj.FileDokumen, &obj.TanggalTandaTangan, &obj.TanggalMulai, &obj.TanggalSelesai)
+		err = rows.Scan(&obj.IdDokumenKontrak, &obj.IdInvest, &obj.NomorKontrak, &obj.NamaDokumen, &obj.FileDokumen, &obj.TanggalTandaTangan, &obj.TanggalMulai, &obj.TanggalSelesai)
 		if err != nil {
 			return res, err
 		}

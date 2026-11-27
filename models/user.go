@@ -13,6 +13,7 @@ type User struct {
 	Email        string `json:"email"`
 	Nik          string `json:"nik"`
 	Password     string `json:"password"`
+	FotoProfile  string `json:"fotoProfile"`
 	NamaUser     string `json:"namaUser"`
 	NoKontak     string `json:"noKontak"`
 	FotoKTP      string `json:"fotoKTP"`
@@ -31,10 +32,11 @@ type Login struct {
 }
 
 type Profile struct {
-	Nik      string `json:"nik"`
-	NamaUser string `json:"namaUser"`
-	NoKontak string `json:"noKontak"`
-	FotoKTP  string `json:"fotoKTP"`
+	Nik         string `json:"nik"`
+	FotoProfile string `json:"fotoProfile"`
+	NamaUser    string `json:"namaUser"`
+	NoKontak    string `json:"noKontak"`
+	FotoKTP     string `json:"fotoKTP"`
 }
 
 func DataUser() (Response, error) {
@@ -44,7 +46,7 @@ func DataUser() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idUser, idRole, idStatusUser, username, email, nik, namaUser, noKontak, fotoKTP FROM user WHERE deleteAt IS NULL"
+	sqlStatment := "SELECT idUser, idRole, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -53,7 +55,7 @@ func DataUser() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.IdUser, &obj.IdRole, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.NoKontak, &obj.FotoKTP)
+		err = rows.Scan(&obj.IdUser, &obj.IdRole, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
 		if err != nil {
 			return res, err
 		}
@@ -71,9 +73,9 @@ func GetUserById(id int) (User, error) {
 	var obj User
 	con := db.CreateCon()
 
-	sqlStatement := "SELECT idRole, idStatusUser, username, email, nik, password, namaUser, noKontak, fotoKTP FROM user WHERE idUser=? AND deleteAt IS NULL"
+	sqlStatement := "SELECT idRole, idStatusUser, username, email, nik, password, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idUser=? AND deleteAt IS NULL"
 
-	err := con.QueryRow(sqlStatement, id).Scan(&obj.IdRole, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.Password, &obj.NamaUser, &obj.NoKontak, &obj.FotoKTP)
+	err := con.QueryRow(sqlStatement, id).Scan(&obj.IdRole, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.Password, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
 
 	if err != nil {
 		return obj, err
@@ -82,19 +84,77 @@ func GetUserById(id int) (User, error) {
 	return obj, nil
 }
 
+func GetInvestor() (Response, error) {
+	var obj User
+	var arrobj []User
+	var res Response
+
+	con := db.CreateCon()
+
+	sqlStatment := "SELECT idUser, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idRole=2 AND deleteAt IS NULL"
+
+	rows, err := con.Query(sqlStatment)
+	if err != nil {
+		return res, err
+	}
+
+	for rows.Next() {
+		err = rows.Scan(&obj.IdUser, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
+		if err != nil {
+			return res, err
+		}
+		arrobj = append(arrobj, obj)
+	}
+
+	res.Status = http.StatusOK
+	res.Message = "success"
+	res.Data = arrobj
+
+	return res, nil
+}
+
+func GetPenanggungJawab() (Response, error) {
+	var obj User
+	var arrobj []User
+	var res Response
+
+	con := db.CreateCon()
+
+	sqlStatment := "SELECT idUser, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idRole=3 AND deleteAt IS NULL"
+
+	rows, err := con.Query(sqlStatment)
+	if err != nil {
+		return res, err
+	}
+
+	for rows.Next() {
+		err = rows.Scan(&obj.IdUser, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
+		if err != nil {
+			return res, err
+		}
+		arrobj = append(arrobj, obj)
+	}
+
+	res.Status = http.StatusOK
+	res.Message = "success"
+	res.Data = arrobj
+
+	return res, nil
+}
+
 func EditProfile(id int, in Profile) (Response, error) {
 	var res Response
 
 	con := db.CreateCon()
 
-	sqlStatement := "UPDATE user SET nik=?, namaUser=?, noKontak=?, fotoKTP=?, updateAt=NOW() WHERE idUser=?"
+	sqlStatement := "UPDATE user SET nik=?, namaUser=?, fotoProfile=?, noKontak=?, fotoKTP=?, updateAt=NOW() WHERE idUser=?"
 	stmt, err := con.Prepare(sqlStatement)
 
 	if err != nil {
 		return res, err
 	}
 
-	result, err := stmt.Exec(in.Nik, in.NamaUser, in.NoKontak, in.FotoKTP, id)
+	result, err := stmt.Exec(in.Nik, in.NamaUser, in.FotoProfile, in.NoKontak, in.FotoKTP, id)
 
 	if err != nil {
 		return res, err

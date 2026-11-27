@@ -6,7 +6,7 @@ import (
 )
 
 type AksesListrik struct {
-	Id               int    `json:"id"`
+	IdAksesListrik   int    `json:"idAksesListrik"`
 	NamaAksesListrik string `json:"namaAksesListrik"`
 }
 
@@ -23,10 +23,9 @@ func DataAksesListrik() (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaAksesListrik)
+		err = rows.Scan(&obj.IdAksesListrik, &obj.NamaAksesListrik)
 		if err != nil {
 			return res, err
 		}

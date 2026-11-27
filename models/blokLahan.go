@@ -6,7 +6,7 @@ import (
 )
 
 type BlokLahan struct {
-	Id            int    `json:"id"`
+	IdBlokLahan   int    `json:"idBlokLahan"`
 	IdLahan       int    `json:"idLahan"`
 	NamaBlokLahan string `json:"namaBlokLahan"`
 }
@@ -32,7 +32,7 @@ func DataBlokLahan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdLahan, &obj.NamaBlokLahan)
+		err = rows.Scan(&obj.IdBlokLahan, &obj.IdLahan, &obj.NamaBlokLahan)
 		if err != nil {
 			return res, err
 		}
@@ -57,7 +57,6 @@ func SimpanBlokLahan(in InputBlokLahan) (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close()
 
 	result, err := stmt.Exec(in.IdLahan, in.NamaBlokLahan)
 	if err != nil {
@@ -89,7 +88,6 @@ func UpdateBlokLahan(Id int, in InputBlokLahan) (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close()
 
 	result, err := stmt.Exec(in.IdLahan, in.NamaBlokLahan, Id)
 

@@ -27,6 +27,22 @@ func DataUser(c *echo.Context) error {
 	return c.JSON(http.StatusOK, result)
 }
 
+func DataInvestor(c *echo.Context) error {
+	result, err := models.GetInvestor()
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
+	}
+	return c.JSON(http.StatusOK, result)
+}
+
+func DataPenanggungJawab(c *echo.Context) error {
+	result, err := models.GetPenanggungJawab()
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
+	}
+	return c.JSON(http.StatusOK, result)
+}
+
 func Register(c *echo.Context) error {
 	var input models.RegisterRequest
 	temp := ""
@@ -91,7 +107,6 @@ func Login(c *echo.Context) error {
 
 	//Check Username
 	con := db.CreateCon()
-	//defer con.Close()
 
 	var existingUsername int
 	var hashedPassword string
@@ -137,7 +152,7 @@ func Login(c *echo.Context) error {
 }
 
 func UpdateProfile(c *echo.Context) error {
-	idStr := c.FormValue("id")
+	idStr := c.Param("id")
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{
@@ -147,9 +162,14 @@ func UpdateProfile(c *echo.Context) error {
 	namaUser := c.FormValue("namaUser")
 	noKontak := c.FormValue("noKontak")
 
-	DataLama, err := models.GetUserById(id) // Sesuaikan tipe data parameter di model jika butuh int/string
+	DataLama, err := models.GetUserById(id)
 	if err != nil {
 		return c.JSON(http.StatusNotFound, map[string]string{"message": "User tidak ditemukan"})
+	}
+
+	fileFotoProfile, errFile := c.FormFile("fotoProfile")
+	if errFile != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 
 	fileFotoKtp, errFile := c.FormFile("fotoKTP")
@@ -158,29 +178,36 @@ func UpdateProfile(c *echo.Context) error {
 	}
 
 	// untuk membuat folder jika tidak ada
+	uploadDirProfile := "Profile/"
+
+	if _, err := os.Stat(uploadDirProfile); os.IsNotExist(err) {
+		_ = os.Mkdir(uploadDirProfile, 0755)
+	}
 	uploadDir := "Foto Ktp User/"
 	if _, err := os.Stat(uploadDir); os.IsNotExist(err) {
 		_ = os.Mkdir(uploadDir, 0755)
 	}
 
-	var pathFoto string
-	var namaFotoUser string
+	var pathFotoProfile string
+	var namaFotoProfile string
+
+	var pathFotoKTP string
+	var namaFotoKTP string
 
 	if err == nil {
-		src, err := fileFotoKtp.Open()
+		src, err := fileFotoProfile.Open()
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
 				"message": "Gagal Membuka File",
 			})
 		}
-		defer src.Close()
 
-		ext := filepath.Ext(fileFotoKtp.Filename)
+		ext := filepath.Ext(fileFotoProfile.Filename)
 
-		namaFotoUser = DataLama.Username + ext
-		pathFoto = filepath.Join(uploadDir, namaFotoUser)
+		namaFotoProfile = DataLama.Username + ext
+		pathFotoProfile = filepath.Join(uploadDir, namaFotoProfile)
 
-		dst, err := os.Create(pathFoto)
+		dst, err := os.Create(pathFotoProfile)
 
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
@@ -194,16 +221,47 @@ func UpdateProfile(c *echo.Context) error {
 		}
 
 	} else {
-		pathFoto = DataLama.FotoKTP
+		pathFotoProfile = DataLama.FotoProfile
+	}
+
+	if err == nil {
+		src, err := fileFotoKtp.Open()
+		if err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"message": "Gagal Membuka File",
+			})
+		}
+		defer src.Close()
+
+		ext := filepath.Ext(fileFotoKtp.Filename)
+
+		namaFotoKTP = DataLama.Username + ext
+		pathFotoKTP = filepath.Join(uploadDir, namaFotoKTP)
+
+		dst, err := os.Create(pathFotoKTP)
+
+		if err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"message": "Gagal Menyimpan File",
+			})
+		}
+		if _, err = io.Copy(dst, src); err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"message": "Gagal Menyalin File",
+			})
+		}
+
+	} else {
+		pathFotoKTP = DataLama.FotoKTP
 	}
 
 	profile := models.Profile{
-		Nik:      nik,
-		NamaUser: namaUser,
-		NoKontak: noKontak,
-		FotoKTP:  namaFotoUser,
+		Nik:         nik,
+		NamaUser:    namaUser,
+		NoKontak:    noKontak,
+		FotoKTP:     namaFotoKTP,
+		FotoProfile: pathFotoProfile,
 	}
-	// 3. Lanjutkan proses update data teks & path foto ke database MariaDB kamu di sini...
 	result, err := models.EditProfile(id, profile)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{

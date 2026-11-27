@@ -65,7 +65,6 @@ func SimpanInsiden(in InputInsiden) (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close()
 
 	result, err := stmt.Exec(in.IdLahan, in.IdKategoriKendala, in.IdTingkatUrgensi, in.IdStatusPenyelesaian, in.DeskripsiKendala, in.TanggalLapor)
 	if err != nil {
@@ -97,7 +96,6 @@ func UpdateInsiden(id int, in InputInsiden) (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close()
 
 	result, err := stmt.Exec(in.IdLahan, in.IdKategoriKendala, in.IdTingkatUrgensi, in.IdStatusPenyelesaian, in.DeskripsiKendala, in.TanggalLapor, id)
 
