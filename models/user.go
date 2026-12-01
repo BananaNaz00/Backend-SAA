@@ -39,6 +39,24 @@ type Profile struct {
 	FotoKTP     string `json:"fotoKTP"`
 }
 
+type InvestorWithDetail struct {
+	IdUser              int    `json:"idUser"`
+	IdStatusUser        int    `json:"idStatusUser"`
+	IdInvestor          int    `json:"idInvestor"`
+	Username            string `json:"username"`
+	Email               string `json:"email"`
+	Nik                 string `json:"nik"`
+	NamaUser            string `json:"namaUser"`
+	FotoProfile         string `json:"fotoProfile"`
+	NoKontak            string `json:"noKontak"`
+	FotoKTP             string `json:"fotoKTP"`
+	NamaBank            string `json:"namaBank"`
+	NomorRekening       string `json:"nomorRekening"`
+	NamaPemilikRekening string `json:"namaPemilikRekening"`
+	IdentitasLegalPDF   string `json:"identitasLegalPDF"`
+	Npwp                string `json:"npwp"`
+}
+
 func DataUser() (Response, error) {
 	var obj User
 	var arrobj []User
@@ -47,7 +65,6 @@ func DataUser() (Response, error) {
 	con := db.CreateCon()
 
 	sqlStatment := "SELECT idUser, idRole, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE deleteAt IS NULL"
-
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
 		return res, err
@@ -85,13 +102,13 @@ func GetUserById(id int) (User, error) {
 }
 
 func GetInvestor() (Response, error) {
-	var obj User
-	var arrobj []User
+	var obj InvestorWithDetail
+	var arrobj []InvestorWithDetail
 	var res Response
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idUser, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idRole=2 AND deleteAt IS NULL"
+	sqlStatment := "SELECT u.idUser, u.idStatusUser, id.idInvestor, u.username, u.email, u.nik, u.namaUser, u.fotoProfile, u.noKontak, u.fotoKTP, id.namaBank, id.nomorRekening, id.namaPemilikRekening, id.identitasLegalPDF, id.npwp FROM user u JOIN investordetail id ON id.idUser = u.idUser WHERE u.idRole = 2 AND u.deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -99,7 +116,7 @@ func GetInvestor() (Response, error) {
 	}
 
 	for rows.Next() {
-		err = rows.Scan(&obj.IdUser, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
+		err = rows.Scan(&obj.IdUser, &obj.IdStatusUser, &obj.IdInvestor, &obj.Username, &obj.Email, &obj.Nik, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP, &obj.NamaBank, &obj.NomorRekening, &obj.NamaPemilikRekening, &obj.IdentitasLegalPDF, &obj.Npwp)
 		if err != nil {
 			return res, err
 		}

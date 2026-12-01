@@ -1,7 +1,7 @@
 package models
 
 import (
-	"database/sql"
+	"errors"
 	"myapp/db"
 	"net/http"
 )
@@ -72,8 +72,26 @@ type DetailLahan struct {
 	KondisiLingkungan   []KondisiLingkungan `json:"KondisiLingkungan"`
 }
 
-func getKomoditasByLahanId(con *sql.DB, idLahan int) ([]komoditasItem, error) {
+func isValidInvestor(idUserInvestor int) (bool, error) {
+	var exists int
+	con := db.CreateCon()
+
+	query := `
+		SELECT COUNT(*)
+		FROM user u
+		JOIN investordetail id ON u.idUser = id.idUser
+		WHERE u.idUser = ? AND u.idRole = 2 AND u.deleteAt IS NULL
+	`
+	err := con.QueryRow(query, idUserInvestor).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+	return exists > 0, nil
+}
+
+func getKomoditasByLahanId(idLahan int) ([]komoditasItem, error) {
 	var list []komoditasItem
+	con := db.CreateCon()
 
 	sqlStatement := `SELECT k.namaKomoditas, kl.persentaseArea FROM komoditaslahan kl JOIN bloklahan bl ON kl.idBlokLahan = bl.idBlokLahan JOIN komoditas k ON kl.idKomoditas = k.idKomoditas WHERE bl.idLahan = ?`
 
@@ -81,7 +99,6 @@ func getKomoditasByLahanId(con *sql.DB, idLahan int) ([]komoditasItem, error) {
 	if err != nil {
 		return list, err
 	}
-	defer rows.Close()
 
 	for rows.Next() {
 		var k komoditasItem
@@ -118,7 +135,7 @@ func DataLahan() (Response, error) {
 			return res, err
 		}
 
-		komoditasList, err := getKomoditasByLahanId(con, obj.IdLahan)
+		komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
 		if err == nil {
 			obj.Komoditas = komoditasList
 		}
@@ -145,7 +162,7 @@ func GetLahanById(id int) (Lahan, error) {
 		return obj, err
 	}
 
-	komoditasList, err := getKomoditasByLahanId(con, obj.IdLahan)
+	komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
 	if err == nil {
 		obj.Komoditas = komoditasList
 	}
@@ -159,6 +176,15 @@ func GetLahanById(id int) (Lahan, error) {
 
 func SimpanLahan(in InputLahan) (Response, error) {
 	var res Response
+
+	valid, err := isValidInvestor(in.IdInvestor)
+	if err != nil {
+		return res, err
+	}
+	if !valid {
+		return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+	}
+
 	con := db.CreateCon()
 
 	sqlStatement := `INSERT INTO lahan (idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, deskripsi, createAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`
@@ -193,6 +219,14 @@ func SimpanLahan(in InputLahan) (Response, error) {
 
 func UpdateLahan(Id int, in InputLahan) (Response, error) {
 	var res Response
+
+	valid, err := isValidInvestor(in.IdInvestor)
+	if err != nil {
+		return res, err
+	}
+	if !valid {
+		return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+	}
 
 	con := db.CreateCon()
 

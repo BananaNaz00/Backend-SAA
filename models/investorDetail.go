@@ -1,6 +1,7 @@
 package models
 
 import (
+	"errors"
 	"myapp/db"
 	"net/http"
 )
@@ -22,6 +23,17 @@ type InputInvestorDetail struct {
 	NamaPemilikRekening string `json:"namaPemilikRekening"`
 	IdentitasLegalPDF   string `json:"identitasLegalPDF"`
 	Npwp                string `json:"npwp"`
+}
+
+func isInvestorUser(idUser int) (bool, error) {
+	var exists int
+	con := db.CreateCon()
+
+	err := con.QueryRow("SELECT COUNT(*) FROM user WHERE idUser = ? AND idRole = 2 AND deleteAt IS NULL", idUser).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+	return exists > 0, nil
 }
 
 func DataInvestorDetail() (Response, error) {
@@ -58,6 +70,14 @@ func SimpanInvestorDetail(in InputInvestorDetail) (Response, error) {
 
 	var res Response
 
+	valid, err := isInvestorUser(in.IdUser)
+	if err != nil {
+		return res, err
+	}
+	if !valid {
+		return res, errors.New("idUser tidak ditemukan atau bukan user dengan role investor")
+	}
+
 	con := db.CreateCon()
 	sqlStatement := "INSERT INTO investordetail (idUser, namaBank, nomorRekening, namaPemilikRekening, identitasLegalPDF, npwp, createAt) VALUES (?, ?, ?, ?, ?, ?, NOW())"
 
@@ -89,6 +109,14 @@ func SimpanInvestorDetail(in InputInvestorDetail) (Response, error) {
 
 func UpdateInvestorDetail(id int, in InputInvestorDetail) (Response, error) {
 	var res Response
+
+	valid, err := isInvestorUser(in.IdUser)
+	if err != nil {
+		return res, err
+	}
+	if !valid {
+		return res, errors.New("idUser tidak ditemukan atau bukan user dengan role investor")
+	}
 
 	con := db.CreateCon()
 
