@@ -10,7 +10,7 @@ type Satuan struct {
 	NamaSatuan string `json:"namaSatuan"`
 }
 
-func Asatuan() (Response, error) {
+func DataSatuan() (Response, error) {
 	var obj Satuan
 	var arrobj []Satuan
 	var res Response

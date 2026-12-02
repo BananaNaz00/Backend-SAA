@@ -133,7 +133,7 @@ func Init() *echo.Echo {
 	e.DELETE("/role/:id", controllers.DeleteRole)
 
 	//Satuan
-	e.GET("/satuan", controllers.Asatuan)
+	e.GET("/satuan", controllers.DataSatuan)
 
 	//pemakaian material
 	e.GET("/pemakaianmaterial", controllers.DataPemakaianMaterial)
@@ -163,5 +163,6 @@ func Init() *echo.Echo {
 	e.PUT("/penerimaanbarang/:id", controllers.UpdatePenerimaanBarang)
 	e.DELETE("/penerimaanbarang/:id", controllers.DeletePenerimaanBarang)
 
+	e.GET("/siklustanam", controllers.DataSiklusTanam)
 	return e
 }

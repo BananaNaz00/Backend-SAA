@@ -7,8 +7,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func Asatuan(c *echo.Context) error {
-	result, err := models.Asatuan()
+func DataSatuan(c *echo.Context) error {
+	result, err := models.DataSatuan()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
