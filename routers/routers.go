@@ -28,101 +28,111 @@ func Init() *echo.Echo {
 
 	e.Static("/foto/ktp", "Foto Ktp User")
 
-	e.GET("/activitylog", controllers.DataActivityLog)
-	e.POST("/activitylog", controllers.SimpanActivityLog)
+	e.GET("/activitylog", controllers.GetActivityLog)
+	e.POST("/activitylog", controllers.CreateActivityLog)
 
-	e.GET("/aksesjalan", controllers.DataAksesJalan)
-	e.GET("/akseslistrik", controllers.DataAksesListrik)
-	e.GET("/alasanpenyesuaian", controllers.DataAlasanPenyesuaian)
+	e.GET("/aksesjalan", controllers.GetActivityLog)
+	e.GET("/akseslistrik", controllers.GetAksesListrik)
+	e.GET("/alasanpenyesuaian", controllers.GetAlasanPenyesuaian)
 
 	//blok lahan
-	e.GET("/bloklahan", controllers.DataBlokLahan)
-	e.POST("/bloklahan", controllers.SimpanBlokLahan)
+	e.GET("/bloklahan", controllers.GetBlokLahan)
+	//GetById
+	e.POST("/bloklahan", controllers.CreateBlokLahan)
 	e.PUT("/bloklahan/:id", controllers.UpdateBlokLahan)
 	e.DELETE("/bloklahan/:id", controllers.DeleteBlokLahan)
 
 	//dokumen kontrak
-	e.GET("/dokumenkontrak", controllers.DataDokumenKontrak)
+	e.GET("/dokumenkontrak", controllers.GetDokumenKontrak)
 	e.GET("/dokumenkontrak/:id", controllers.GetDokumenKontrakByID)
-	e.POST("/dokumenkontrak", controllers.SimpanDokumenKontrak, middleware.BodyLimit(10000))
+	e.POST("/dokumenkontrak", controllers.CreateDokumenKontrak, middleware.BodyLimit(10000))
 	e.PUT("/dokumenkontrak/:id", controllers.UpdateDokumenKontrak)
 	e.DELETE("/dokumenkontrak/:id", controllers.DeleteDokumenKontrak)
 	e.Static("/files/dokumenkontrak", "Dokumen Kontrak")
 
 	//fasilitas lahan
-	e.GET("/fasilitaslahan", controllers.DataFasilitasLahan)
-	e.POST("/fasilitaslahan", controllers.SimpanFasilitasLahan)
+	e.GET("/fasilitaslahan", controllers.GetFasilitasLahan)
+	//GetById
+	e.POST("/fasilitaslahan", controllers.CreateFasilitasLahan)
 	e.PUT("/fasilitaslahan/:id", controllers.UpdateFasilitasLahan)
 	e.DELETE("/fasilitaslahan/:id", controllers.DeleteFasilitasLahan)
 
 	//insiden
-	e.GET("/insiden", controllers.DataInsiden)
-	e.POST("/insiden", controllers.SimpanInsiden)
+	e.GET("/insiden", controllers.GetInsiden)
+	//GetById
+	e.POST("/insiden", controllers.CreateInsiden)
 	e.PUT("/insiden/:id", controllers.UpdateInsiden)
 	e.DELETE("/insiden/:id", controllers.DeleteInsiden)
 
 	//inspeksi alat
-	e.GET("/inspeksialat", controllers.DataInspeksiAlat)
-	e.POST("/inspeksialat", controllers.SimpanInspeksiAlat)
+	e.GET("/inspeksialat", controllers.GetInspeksiAlat)
+	//GetById
+	e.POST("/inspeksialat", controllers.CreateInspeksiAlat)
 	e.PUT("/inspeksialat/:id", controllers.UpdateInspeksiAlat)
 	e.DELETE("/inspeksialat/:id", controllers.DeleteInspeksiAlat)
 
 	//inventory
-	e.GET("/inventory", controllers.DataInventory)
-	e.POST("/inventory", controllers.SimpanInventory)
+	e.GET("/inventory", controllers.GetInventory)
+	//GetById
+	e.POST("/inventory", controllers.CreateInventory)
 	e.PUT("/inventory/:id", controllers.UpdateInventory)
 	e.DELETE("/inventory/:id", controllers.DeleteInventory)
 
 	//invetasi
-	e.GET("/investasi", controllers.DataInvestasi)
-	e.POST("/investasi", controllers.SimpanInvestasi)
+	e.GET("/investasi", controllers.GetInvestasi)
+	//getById
+	e.POST("/investasi", controllers.CreateInvestasi)
 	e.PUT("/investasi/:id", controllers.UpdateInvestasi)
 	e.DELETE("/investasi/:id", controllers.DeleteInvestasi)
 
 	//investor detail
-	e.GET("/investordetail", controllers.DataInvestorDetail)
-	e.POST("/investordetail", controllers.SimpanInvestorDetail)
+	e.GET("/investordetail", controllers.GetInvestorDetail)
+	//getbyid
+	e.POST("/investordetail", controllers.CreateInvestorDetail)
 	e.PUT("/investordetail/:id", controllers.UpdateInvestorDetail)
 	e.DELETE("/investordetail/:id", controllers.DeleteInvestorDetail)
 
-	e.GET("/kategoriaktivitas", controllers.DataKategoriAktivitas)
-	e.GET("/kategoriinventory", controllers.DataKategoriInventory)
-	e.GET("/kategorikendala", controllers.DataKategoriKendala)
+	e.GET("/kategoriaktivitas", controllers.GetKategoriAktivitas)
+	e.GET("/kategoriinventory", controllers.GetKategoriInventory)
+	e.GET("/kategorikendala", controllers.GetKategoriKendala)
 
 	//komoditas
-	e.GET("/komoditas", controllers.DataKomoditas)
-	e.POST("/komoditas", controllers.SimpanKomoditas)
+	e.GET("/komoditas", controllers.GetKomoditas)
+	//getbyid
+	e.POST("/komoditas", controllers.CreateKomoditas)
 	e.PUT("/komoditas/:id", controllers.UpdateKomoditas)
 	e.DELETE("/komoditas/:id", controllers.DeleteKomoditas)
 
 	//komoditas lahan
-	e.GET("/komoditaslahan", controllers.DataKomoditasLahan)
-	e.POST("/komoditaslahan", controllers.SimpanKomoditasLahan)
+	e.GET("/komoditaslahan", controllers.GetKomoditasLahan)
+	//getbyid
+	e.POST("/komoditaslahan", controllers.CreateKomoditasLahan)
 	e.PUT("/komoditaslahan/:id", controllers.UpdateKomoditasLahan)
 	e.DELETE("/komoditaslahan/:id", controllers.DeleteKomoditasLahan)
 
 	//kondisi lingkungan
-	e.GET("/kondisilingkungan", controllers.DataKondisiLingkungan)
-	e.POST("/kondisilingkungan", controllers.SimpanKondisiLingkungan)
+	e.GET("/kondisilingkungan", controllers.GetKondisiLingkungan)
+	//getbyid
+	e.POST("/kondisilingkungan", controllers.CreateKondisiLingkungan)
 	e.PUT("/kondisilingkungan/:id", controllers.UpdateKondisiLingkungan)
 	e.DELETE("/kondisilingkungan/:id", controllers.DeleteKondisiLingkungan)
 
-	e.GET("/kualitassinyal", controllers.DataKualitasSinyal)
+	e.GET("/kualitassinyal", controllers.GetKualitasSinyal)
 
 	//lahan
-	e.GET("/lahan", controllers.DataLahan)
-	e.POST("/lahan", controllers.SimpanLahan)
+	e.GET("/lahan", controllers.GetLahan)
+	e.POST("/lahan", controllers.CreateLahan)
 	e.GET("/lahan/:id", controllers.GetLahanById)
 	e.PUT("/lahan/:id", controllers.UpdateLahan)
 	e.DELETE("/lahan/:id", controllers.DeleteLahan)
 
 	//lahan status log
-	e.GET("/lahanstatuslog", controllers.DataLahanStatusLog)
-	e.POST("/lahanstatuslog", controllers.SimpanLahanStatusLog)
+	e.GET("/lahanstatuslog", controllers.GetLahanStatusLog)
+	e.POST("/lahanstatuslog", controllers.CreateLahanStatusLog)
 
 	//opname material
-	e.GET("/opnamematerial", controllers.DataOpnameMaterial)
-	e.POST("/opnamematerial", controllers.SimpanOpnameMaterial)
+	e.GET("/opnamematerial", controllers.GetOpnameMaterial)
+	e.POST("/opnamematerial", controllers.CreateOpnameMaterial)
 	e.PUT("/opnamematerial/:id", controllers.UpdateOpnameMaterial)
 	e.DELETE("/opnamematerial/:id", controllers.DeleteOpnameMaterial)
 
@@ -131,9 +141,6 @@ func Init() *echo.Echo {
 	e.POST("/role", controllers.SimpanRole)
 	e.PUT("/role", controllers.UpdateRole)
 	e.DELETE("/role/:id", controllers.DeleteRole)
-
-	//Satuan
-	e.GET("/satuan", controllers.DataSatuan)
 
 	//pemakaian material
 	e.GET("/pemakaianmaterial", controllers.DataPemakaianMaterial)
@@ -157,7 +164,9 @@ func Init() *echo.Echo {
 
 	e.GET("/statusalat", controllers.DataStatusAlat)
 
-	// coba
+	e.GET("/satuan", controllers.DataSatuan)
+
+	//penerimaan barang
 	e.GET("/penerimaanbarang", controllers.DataPenerimaanBarang)
 	e.POST("/penerimaanbarang", controllers.SimpanPenerimaanBarang)
 	e.PUT("/penerimaanbarang/:id", controllers.UpdatePenerimaanBarang)

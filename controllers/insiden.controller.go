@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataInsiden(c *echo.Context) error {
-	result, err := models.DataInsiden()
+func GetInsiden(c *echo.Context) error {
+	result, err := models.GetInsiden()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanInsiden(c *echo.Context) error {
+func CreateInsiden(c *echo.Context) error {
 	var req models.InputInsiden
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanInsiden(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanInsiden(req)
+	result, err := models.CreateInsiden(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

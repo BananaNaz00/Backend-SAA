@@ -6,11 +6,11 @@ import (
 )
 
 type KategoriKendala struct {
-	Id                  int    `json:"id"`
+	IdKategoriKendala   int    `json:"idKategoriKendala"`
 	NamaKategoriKendala string `json:"namaKategoriKendala"`
 }
 
-func DataKategoriKendala() (Response, error) {
+func GetKategoriKendala() (Response, error) {
 	var obj KategoriKendala
 	var arrobj []KategoriKendala
 	var res Response
@@ -26,7 +26,7 @@ func DataKategoriKendala() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaKategoriKendala)
+		err = rows.Scan(&obj.IdKategoriKendala, &obj.NamaKategoriKendala)
 		if err != nil {
 			return res, err
 		}

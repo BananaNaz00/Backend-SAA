@@ -6,7 +6,7 @@ import (
 )
 
 type Role struct {
-	Id            int    `json:"id"`
+	IdRole        int    `json:"idRole"`
 	NamaRole      string `json:"namaRole"`
 	DeskripsiRole string `json:"deskripsiRole"`
 }
@@ -32,7 +32,7 @@ func DataRole() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaRole, &obj.DeskripsiRole)
+		err = rows.Scan(&obj.IdRole, &obj.NamaRole, &obj.DeskripsiRole)
 		if err != nil {
 			return res, err
 		}

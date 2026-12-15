@@ -6,12 +6,12 @@ import (
 )
 
 type KategoriInventory struct {
-	Id           int    `json:"id"`
-	NamaKategori string `json:"namaKategori"`
-	Tipe         string `json:"tipe"`
+	IdKategoriKendala int    `json:"idKategoriKendala"`
+	NamaKategori      string `json:"namaKategori"`
+	Tipe              string `json:"tipe"`
 }
 
-func DataKategoriInventory() (Response, error) {
+func GetKategoriInventory() (Response, error) {
 	var obj KategoriInventory
 	var arrobj []KategoriInventory
 	var res Response
@@ -27,7 +27,7 @@ func DataKategoriInventory() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaKategori, &obj.Tipe)
+		err = rows.Scan(&obj.IdKategoriKendala, &obj.NamaKategori, &obj.Tipe)
 		if err != nil {
 			return res, err
 		}

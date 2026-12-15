@@ -9,10 +9,10 @@ import (
 )
 
 type PemakaianMaterial struct {
-	Id             int     `json:"id"`
-	IdActivity     int     `json:"idActivity"`
-	IdInventory    int     `json:"idInventory"`
-	JumlahTerpakai float64 `json:"jumlahTerpakai"`
+	IdPemakaianMaterial int     `json:"idPemakaianMaterial"`
+	IdActivity          int     `json:"idActivity"`
+	IdInventory         int     `json:"idInventory"`
+	JumlahTerpakai      float64 `json:"jumlahTerpakai"`
 }
 
 type InputPemakaianMaterial struct {
@@ -37,7 +37,7 @@ func DataPemakaianMaterial() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdActivity, &obj.IdInventory, &obj.JumlahTerpakai)
+		err = rows.Scan(&obj.IdPemakaianMaterial, &obj.IdActivity, &obj.IdInventory, &obj.JumlahTerpakai)
 		if err != nil {
 			return res, err
 		}

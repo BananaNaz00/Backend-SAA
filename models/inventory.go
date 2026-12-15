@@ -6,12 +6,12 @@ import (
 )
 
 type Inventory struct {
-	Id         int     `json:"id"`
-	IdKategori int     `json:"idKategori"`
-	IdLahan    int     `json:"idLahan"`
-	IdSatuan   int     `json:"idSatuan"`
-	NamaBarang string  `json:"namaBarang"`
-	StokSistem float64 `json:"stokSistem"`
+	IdInventory int     `json:"idInventory"`
+	IdKategori  int     `json:"idKategori"`
+	IdLahan     int     `json:"idLahan"`
+	IdSatuan    int     `json:"idSatuan"`
+	NamaBarang  string  `json:"namaBarang"`
+	StokSistem  float64 `json:"stokSistem"`
 }
 
 type InputInventory struct {
@@ -22,7 +22,7 @@ type InputInventory struct {
 	StokSistem float64 `json:"stokSistem"`
 }
 
-func DataInventory() (Response, error) {
+func GetInventory() (Response, error) {
 	var obj Inventory
 	var arrobj []Inventory
 	var res Response
@@ -38,7 +38,7 @@ func DataInventory() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdKategori, &obj.IdLahan, &obj.IdSatuan, &obj.NamaBarang, &obj.StokSistem)
+		err = rows.Scan(&obj.IdInventory, &obj.IdKategori, &obj.IdLahan, &obj.IdSatuan, &obj.NamaBarang, &obj.StokSistem)
 		if err != nil {
 			return res, err
 		}
@@ -52,7 +52,7 @@ func DataInventory() (Response, error) {
 	return res, nil
 }
 
-func SimpanInventory(in InputInventory) (Response, error) {
+func CreateInventory(in InputInventory) (Response, error) {
 
 	var res Response
 

@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataKondisiLingkungan(c *echo.Context) error {
-	result, err := models.DataKondisiLingkungan()
+func GetKondisiLingkungan(c *echo.Context) error {
+	result, err := models.GetKondisiLingkungan()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanKondisiLingkungan(c *echo.Context) error {
+func CreateKondisiLingkungan(c *echo.Context) error {
 	var req models.InputKondisiLingkungan
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanKondisiLingkungan(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanKondisiLingkungan(req)
+	result, err := models.CreateKondisiLingkungan(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

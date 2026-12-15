@@ -7,8 +7,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataActivityLog(c *echo.Context) error {
-	result, err := models.DataActivityLog()
+func GetActivityLog(c *echo.Context) error {
+	result, err := models.GetActivityLog()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),
@@ -17,7 +17,7 @@ func DataActivityLog(c *echo.Context) error {
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanActivityLog(c *echo.Context) error {
+func CreateActivityLog(c *echo.Context) error {
 	var req models.InputActivityLog
 
 	if err := c.Bind(&req); err != nil {
@@ -26,7 +26,7 @@ func SimpanActivityLog(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanActivityLog(req)
+	result, err := models.CreateActivityLog(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

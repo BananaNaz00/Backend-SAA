@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataInvestorDetail(c *echo.Context) error {
-	result, err := models.DataInvestorDetail()
+func GetInvestorDetail(c *echo.Context) error {
+	result, err := models.GetInvestorDetail()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanInvestorDetail(c *echo.Context) error {
+func CreateInvestorDetail(c *echo.Context) error {
 	var req models.InputInvestorDetail
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanInvestorDetail(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanInvestorDetail(req)
+	result, err := models.CreateInvestorDetail(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

@@ -6,7 +6,7 @@ import (
 )
 
 type FasilitasLahan struct {
-	Id               int `json:"id"`
+	IdFasilitasLahan int `json:"idFasilitasLahan"`
 	IdLahan          int `json:"idLahan"`
 	IdSumberAir      int `json:"idSumberAir"`
 	IdAksesListrik   int `json:"idAksesListrik"`
@@ -23,7 +23,7 @@ type InputFasilitasLahan struct {
 	IdKualitasSinyal int `json:"idKualitasSinyal"`
 }
 
-func DataFasilitasLahan() (Response, error) {
+func GetFasilitasLahan() (Response, error) {
 	var obj FasilitasLahan
 	var arrobj []FasilitasLahan
 	var res Response
@@ -39,7 +39,7 @@ func DataFasilitasLahan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdLahan, &obj.IdSumberAir, &obj.IdAksesListrik, &obj.IdAksesJalan, &obj.IdKualitasSinyal)
+		err = rows.Scan(&obj.IdFasilitasLahan, &obj.IdLahan, &obj.IdSumberAir, &obj.IdAksesListrik, &obj.IdAksesJalan, &obj.IdKualitasSinyal)
 		if err != nil {
 			return res, err
 		}
@@ -53,7 +53,7 @@ func DataFasilitasLahan() (Response, error) {
 	return res, nil
 }
 
-func SimpanFasilitasLahan(in InputFasilitasLahan) (Response, error) {
+func CreateFasilitasLahan(in InputFasilitasLahan) (Response, error) {
 
 	var res Response
 

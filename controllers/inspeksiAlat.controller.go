@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataInspeksiAlat(c *echo.Context) error {
-	result, err := models.DataInspeksiAlat()
+func GetInspeksiAlat(c *echo.Context) error {
+	result, err := models.GetInspeksiAlat()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanInspeksiAlat(c *echo.Context) error {
+func CreateInspeksiAlat(c *echo.Context) error {
 	var req models.InputInspeksiAlat
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanInspeksiAlat(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanInspeksiAlat(req)
+	result, err := models.CreateInspeksiAlat(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

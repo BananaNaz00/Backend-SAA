@@ -6,10 +6,10 @@ import (
 )
 
 type KomoditasLahan struct {
-	Id             int     `json:"id"`
-	IdBlokLahan    int     `json:"idBlokLahan"`
-	IdKomoditas    int     `json:"idKomoditas"`
-	PersentaseArea float64 `json:"persentaseArea"`
+	IdKomoditasLahan int     `json:"idKomoditasLahan"`
+	IdBlokLahan      int     `json:"idBlokLahan"`
+	IdKomoditas      int     `json:"idKomoditas"`
+	PersentaseArea   float64 `json:"persentaseArea"`
 }
 
 type InputKomoditasLahan struct {
@@ -18,7 +18,7 @@ type InputKomoditasLahan struct {
 	PersentaseArea float64 `json:"persentaseArea"`
 }
 
-func DataKomoditasLahan() (Response, error) {
+func GetKomoditasLahan() (Response, error) {
 	var obj KomoditasLahan
 	var arrobj []KomoditasLahan
 	var res Response
@@ -34,7 +34,7 @@ func DataKomoditasLahan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdBlokLahan, &obj.IdKomoditas, &obj.PersentaseArea)
+		err = rows.Scan(&obj.IdKomoditasLahan, &obj.IdBlokLahan, &obj.IdKomoditas, &obj.PersentaseArea)
 		if err != nil {
 			return res, err
 		}
@@ -48,7 +48,7 @@ func DataKomoditasLahan() (Response, error) {
 	return res, nil
 }
 
-func SimpanKomoditasLahan(in InputKomoditasLahan) (Response, error) {
+func CreateKomoditasLahan(in InputKomoditasLahan) (Response, error) {
 
 	var res Response
 

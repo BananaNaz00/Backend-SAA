@@ -10,7 +10,7 @@ type AksesJalan struct {
 	NamaAksesJalan string `json:"namaAksesJalan"`
 }
 
-func DataAksesJalan() (Response, error) {
+func GetAksesJalan() (Response, error) {
 	var obj AksesJalan
 	var arrobj []AksesJalan
 	var res Response

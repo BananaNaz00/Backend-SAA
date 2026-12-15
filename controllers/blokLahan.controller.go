@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataBlokLahan(c *echo.Context) error {
-	result, err := models.DataBlokLahan()
+func GetBlokLahan(c *echo.Context) error {
+	result, err := models.GetBlokLahan()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanBlokLahan(c *echo.Context) error {
+func CreateBlokLahan(c *echo.Context) error {
 	var req models.InputBlokLahan
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanBlokLahan(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanBlokLahan(req)
+	result, err := models.CreateBlokLahan(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

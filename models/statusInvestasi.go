@@ -6,7 +6,7 @@ import (
 )
 
 type StatusInvestasi struct {
-	Id                  int    `json:"id"`
+	IdStatusInvestasi   int    `json:"idStatusInvestasi"`
 	NamaStatusInvestasi string `json:"namaStatusInvestasi"`
 }
 
@@ -26,7 +26,7 @@ func DataStatusInvestasi() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaStatusInvestasi)
+		err = rows.Scan(&obj.IdStatusInvestasi, &obj.NamaStatusInvestasi)
 		if err != nil {
 			return res, err
 		}

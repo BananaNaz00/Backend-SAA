@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataKomoditas(c *echo.Context) error {
-	result, err := models.DataKomoditas()
+func GetKomoditas(c *echo.Context) error {
+	result, err := models.GetKomoditas()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanKomoditas(c *echo.Context) error {
+func CreateKomoditas(c *echo.Context) error {
 	var req models.InputKomoditas
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanKomoditas(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanKomoditas(req)
+	result, err := models.CreateKomoditas(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

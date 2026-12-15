@@ -10,7 +10,7 @@ type AksesListrik struct {
 	NamaAksesListrik string `json:"namaAksesListrik"`
 }
 
-func DataAksesListrik() (Response, error) {
+func GetAksesListrik() (Response, error) {
 	var obj AksesListrik
 	var arrobj []AksesListrik
 	var res Response

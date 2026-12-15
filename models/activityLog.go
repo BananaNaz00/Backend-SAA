@@ -20,7 +20,7 @@ type InputActivityLog struct {
 	DeskripsiSingkat    string `json:"deskripsiSingkat"`
 }
 
-func DataActivityLog() (Response, error) {
+func GetActivityLog() (Response, error) {
 	var obj ActivityLog
 	var arrobj []ActivityLog
 	var res Response
@@ -49,7 +49,7 @@ func DataActivityLog() (Response, error) {
 	return res, nil
 }
 
-func SimpanActivityLog(in InputActivityLog) (Response, error) {
+func CreateActivityLog(in InputActivityLog) (Response, error) {
 	var res Response
 
 	con := db.CreateCon()

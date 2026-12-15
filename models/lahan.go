@@ -114,7 +114,7 @@ func getKomoditasByLahanId(idLahan int) ([]komoditasItem, error) {
 	return list, nil
 }
 
-func DataLahan() (Response, error) {
+func GetLahan() (Response, error) {
 	var obj Lahan
 	var arrobj []Lahan
 	var res Response
@@ -174,7 +174,7 @@ func GetLahanById(id int) (Lahan, error) {
 	return obj, nil
 }
 
-func SimpanLahan(in InputLahan) (Response, error) {
+func CreateLahan(in InputLahan) (Response, error) {
 	var res Response
 
 	valid, err := isValidInvestor(in.IdInvestor)

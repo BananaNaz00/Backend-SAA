@@ -6,11 +6,11 @@ import (
 )
 
 type KualitasSinyal struct {
-	Id                 int    `json:"id"`
+	IdKualitasSinyal   int    `json:"idKualitasSinyal"`
 	NamaKualitasSinyal string `json:"namaKualitasSinyal"`
 }
 
-func DataKualitasSinyal() (Response, error) {
+func GetKualitasSinyal() (Response, error) {
 	var obj KualitasSinyal
 	var arrobj []KualitasSinyal
 	var res Response
@@ -26,7 +26,7 @@ func DataKualitasSinyal() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaKualitasSinyal)
+		err = rows.Scan(&obj.IdKualitasSinyal, &obj.NamaKualitasSinyal)
 		if err != nil {
 			return res, err
 		}

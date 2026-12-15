@@ -7,7 +7,7 @@ import (
 )
 
 type InvestorDetail struct {
-	Id                  int    `json:"id"`
+	IdInvestorDetail    int    `json:"idInvestorDetail"`
 	IdUser              int    `json:"idUser"`
 	NamaBank            string `json:"namaBank"`
 	NomorRekening       string `json:"nomorRekening"`
@@ -36,7 +36,7 @@ func isInvestorUser(idUser int) (bool, error) {
 	return exists > 0, nil
 }
 
-func DataInvestorDetail() (Response, error) {
+func GetInvestorDetail() (Response, error) {
 	var obj InvestorDetail
 	var arrobj []InvestorDetail
 	var res Response
@@ -52,7 +52,7 @@ func DataInvestorDetail() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdUser, &obj.NamaBank, &obj.NomorRekening, &obj.NamaPemilikRekening, &obj.IdentitasLegalPDF, &obj.Npwp)
+		err = rows.Scan(&obj.IdInvestorDetail, &obj.IdUser, &obj.NamaBank, &obj.NomorRekening, &obj.NamaPemilikRekening, &obj.IdentitasLegalPDF, &obj.Npwp)
 		if err != nil {
 			return res, err
 		}
@@ -66,7 +66,7 @@ func DataInvestorDetail() (Response, error) {
 	return res, nil
 }
 
-func SimpanInvestorDetail(in InputInvestorDetail) (Response, error) {
+func CreateInvestorDetail(in InputInvestorDetail) (Response, error) {
 
 	var res Response
 

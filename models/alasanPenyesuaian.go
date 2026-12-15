@@ -10,7 +10,7 @@ type AlasanPenyesuaian struct {
 	NamaAlasanPenyesuaian string `json:"namaAlasanPenyesuaian"`
 }
 
-func DataAlasanPenyesuaian() (Response, error) {
+func GetAlasanPenyesuaian() (Response, error) {
 	var obj AlasanPenyesuaian
 	var arrobj []AlasanPenyesuaian
 	var res Response

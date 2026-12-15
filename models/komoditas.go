@@ -6,7 +6,7 @@ import (
 )
 
 type Komoditas struct {
-	Id            int     `json:"id"`
+	IdKomoditas   int     `json:"idKomoditas"`
 	NamaKomoditas string  `json:"namaKomoditas"`
 	EstimasiPanen int     `json:"estimasiPanen"`
 	PhIdeal       float64 `json:"phIdeal"`
@@ -18,7 +18,7 @@ type InputKomoditas struct {
 	PhIdeal       float64 `json:"phIdeal"`
 }
 
-func DataKomoditas() (Response, error) {
+func GetKomoditas() (Response, error) {
 	var obj Komoditas
 	var arrobj []Komoditas
 	var res Response
@@ -34,7 +34,7 @@ func DataKomoditas() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.NamaKomoditas, &obj.EstimasiPanen, &obj.PhIdeal)
+		err = rows.Scan(&obj.IdKomoditas, &obj.NamaKomoditas, &obj.EstimasiPanen, &obj.PhIdeal)
 		if err != nil {
 			return res, err
 		}
@@ -48,7 +48,7 @@ func DataKomoditas() (Response, error) {
 	return res, nil
 }
 
-func SimpanKomoditas(in InputKomoditas) (Response, error) {
+func CreateKomoditas(in InputKomoditas) (Response, error) {
 
 	var res Response
 

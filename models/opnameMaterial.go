@@ -6,12 +6,13 @@ import (
 )
 
 type OpnameMaterial struct {
-	Id                  int     `json:"id"`
+	IdOpnameMaterial    int     `json:"idOpnameMaterial"`
 	IdInventory         int     `json:"idInventory"`
 	IdAlasanPenyesuaian int     `json:"idAlasanPenyesuaian"`
 	StokSistem          float64 `json:"stokSistem"`
 	StokFisik           float64 `json:"stokFisik"`
 	Catatan             string  `json:"catatan"`
+	CreateAt            *string `json:"createAt"`
 }
 
 type InputOpnameMaterial struct {
@@ -22,14 +23,14 @@ type InputOpnameMaterial struct {
 	Catatan             string  `json:"catatan"`
 }
 
-func DataOpnameMaterial() (Response, error) {
+func GetOpnameMaterial() (Response, error) {
 	var obj OpnameMaterial
 	var arrobj []OpnameMaterial
 	var res Response
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idOpname, idInventory, idAlasanPenyesuaian, stokSistem, stokFisik, catatan FROM opnamematerial"
+	sqlStatment := "SELECT idOpname, idInventory, idAlasanPenyesuaian, stokSistem, stokFisik, catatan, createAt FROM opnamematerial"
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -38,11 +39,15 @@ func DataOpnameMaterial() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdInventory, &obj.IdAlasanPenyesuaian, &obj.StokSistem, &obj.StokFisik, &obj.Catatan)
+		err = rows.Scan(&obj.IdOpnameMaterial, &obj.IdInventory, &obj.IdAlasanPenyesuaian, &obj.StokSistem, &obj.StokFisik, &obj.Catatan, &obj.CreateAt)
 		if err != nil {
 			return res, err
 		}
 		arrobj = append(arrobj, obj)
+	}
+
+	if err = rows.Err(); err != nil {
+		return res, err
 	}
 
 	res.Status = http.StatusOK
@@ -52,26 +57,40 @@ func DataOpnameMaterial() (Response, error) {
 	return res, nil
 }
 
-func SimpanOpnameMaterial(in InputOpnameMaterial) (Response, error) {
-
+func CreateOpnameMaterial(in InputOpnameMaterial) (Response, error) {
 	var res Response
 
 	con := db.CreateCon()
-	sqlStatement := "INSERT INTO opnamematerial (idInventory, idAlasanPenyesuaian, stokSistem, stokFisik, catatan, createAt) VALUES (?, ?, ?, ?, ?, NOW())"
-	stmt, err := con.Prepare(sqlStatement)
+
+	tx, err := con.Begin()
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close()
+	defer tx.Rollback()
 
-	result, err := stmt.Exec(in.IdInventory, in.IdAlasanPenyesuaian, in.StokSistem, in.StokFisik, in.Catatan)
+	var stokSistemSekarang float64
+	err = tx.QueryRow("SELECT stokSistem FROM inventory WHERE idInventory = ?", in.IdInventory).Scan(&stokSistemSekarang)
+	if err != nil {
+		return res, err
+	}
+
+	insertSQL := "INSERT INTO opnamematerial (idInventory, idAlasanPenyesuaian, stokSistem, stokFisik, catatan, createAt) VALUES (?, ?, ?, ?, ?, NOW())"
+	result, err := tx.Exec(insertSQL, in.IdInventory, in.IdAlasanPenyesuaian, stokSistemSekarang, in.StokFisik, in.Catatan)
 	if err != nil {
 		return res, err
 	}
 
 	getIdLast, err := result.LastInsertId()
-
 	if err != nil {
+		return res, err
+	}
+
+	updateInvSQL := "UPDATE inventory SET stokSistem = ? WHERE idInventory = ?"
+	if _, err := tx.Exec(updateInvSQL, in.StokFisik, in.IdInventory); err != nil {
+		return res, err
+	}
+
+	if err := tx.Commit(); err != nil {
 		return res, err
 	}
 
@@ -89,7 +108,7 @@ func UpdateOpnameMaterial(id int, in InputOpnameMaterial) (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatement := "UPDATE komoditas SET idInventory=?, idAlasanPenyesuaian=?, stokSistem=?, stokFisik=?, catatan=?, updateAt=Now() WHERE idOpname=?"
+	sqlStatement := "UPDATE opnamematerial SET idInventory=?, idAlasanPenyesuaian=?, stokSistem=?, stokFisik=?, catatan=?, updateAt=NOW() WHERE idOpname=?"
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
 		return res, err
@@ -97,7 +116,6 @@ func UpdateOpnameMaterial(id int, in InputOpnameMaterial) (Response, error) {
 	defer stmt.Close()
 
 	result, err := stmt.Exec(in.IdInventory, in.IdAlasanPenyesuaian, in.StokSistem, in.StokFisik, in.Catatan, id)
-
 	if err != nil {
 		return res, err
 	}

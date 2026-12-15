@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataInventory(c *echo.Context) error {
-	result, err := models.DataInventory()
+func GetInventory(c *echo.Context) error {
+	result, err := models.GetInventory()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanInventory(c *echo.Context) error {
+func CreateInventory(c *echo.Context) error {
 	var req models.InputInventory
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanInventory(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanInventory(req)
+	result, err := models.CreateInventory(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

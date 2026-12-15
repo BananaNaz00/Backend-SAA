@@ -8,15 +8,15 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataOpnameMaterial(c *echo.Context) error {
-	result, err := models.DataOpnameMaterial()
+func GetOpnameMaterial(c *echo.Context) error {
+	result, err := models.GetOpnameMaterial()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanOpnameMaterial(c *echo.Context) error {
+func CreateOpnameMaterial(c *echo.Context) error {
 	var req models.InputOpnameMaterial
 
 	if err := c.Bind(&req); err != nil {
@@ -25,7 +25,7 @@ func SimpanOpnameMaterial(c *echo.Context) error {
 		})
 	}
 
-	result, err := models.SimpanOpnameMaterial(req)
+	result, err := models.CreateOpnameMaterial(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),

@@ -6,7 +6,7 @@ import (
 )
 
 type LahanStatusLog struct {
-	Id               int    `json:"Id"`
+	IdLahanStatusLog int    `json:"idLahanStatusLog"`
 	IdKomoditasLahan int    `json:"IdKomoditasLahan"`
 	IdStatusLahan    int    `json:"IdStatusLahan"`
 	TanggalPerubahan string `json:"TanggalPerubahan"`
@@ -20,7 +20,7 @@ type InputLahanStatusLog struct {
 	Catatan          string `json:"Catatan"`
 }
 
-func DataLahanStatusLog() (Response, error) {
+func GetLahanStatusLog() (Response, error) {
 	var obj LahanStatusLog
 	var arrobj []LahanStatusLog
 	var res Response
@@ -36,7 +36,7 @@ func DataLahanStatusLog() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdKomoditasLahan, &obj.IdStatusLahan, &obj.TanggalPerubahan, &obj.Catatan)
+		err = rows.Scan(&obj.IdLahanStatusLog, &obj.IdKomoditasLahan, &obj.IdStatusLahan, &obj.TanggalPerubahan, &obj.Catatan)
 		if err != nil {
 			return res, err
 		}
@@ -50,7 +50,7 @@ func DataLahanStatusLog() (Response, error) {
 	return res, nil
 }
 
-func SimpanLahanStatusLog(in InputLahanStatusLog) (Response, error) {
+func CreateLahanStatusLog(in InputLahanStatusLog) (Response, error) {
 
 	var res Response
 

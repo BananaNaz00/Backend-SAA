@@ -26,7 +26,7 @@ type InputDokumenKontrak struct {
 	TanggalSelesai     string `json:"tanggalSelesai"`
 }
 
-func DataDokumenKontrak() (Response, error) {
+func GetDokumenKontrak() (Response, error) {
 	var obj DokumenKontrak
 	var arrobj []DokumenKontrak
 	var res Response
@@ -71,7 +71,7 @@ func GetDokumenKontrakByID(id int) (InputDokumenKontrak, error) {
 	return obj, nil
 }
 
-func SimpanDokumenKontrak(in InputDokumenKontrak) (Response, error) {
+func CreateDokumenKontrak(in InputDokumenKontrak) (Response, error) {
 
 	var res Response
 

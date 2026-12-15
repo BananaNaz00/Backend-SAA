@@ -6,7 +6,7 @@ import (
 )
 
 type Insiden struct {
-	Id                   int    `json:"id"`
+	IdInsiden            int    `json:"idInsiden"`
 	IdLahan              int    `json:"idLahan"`
 	IdKategoriKendala    int    `json:"idKategoriKendala"`
 	IdTingkatUrgensi     int    `json:"idTingkatUrgensi"`
@@ -24,7 +24,7 @@ type InputInsiden struct {
 	TanggalLapor         string `json:"tanggalLapor"`
 }
 
-func DataInsiden() (Response, error) {
+func GetInsiden() (Response, error) {
 	var obj Insiden
 	var arrobj []Insiden
 	var res Response
@@ -40,7 +40,7 @@ func DataInsiden() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdLahan, &obj.IdKategoriKendala, &obj.IdTingkatUrgensi, &obj.IdStatusPenyelesaian, &obj.DeskripsiKendala, &obj.TanggalLapor)
+		err = rows.Scan(&obj.IdInsiden, &obj.IdLahan, &obj.IdKategoriKendala, &obj.IdTingkatUrgensi, &obj.IdStatusPenyelesaian, &obj.DeskripsiKendala, &obj.TanggalLapor)
 		if err != nil {
 			return res, err
 		}
@@ -54,7 +54,7 @@ func DataInsiden() (Response, error) {
 	return res, nil
 }
 
-func SimpanInsiden(in InputInsiden) (Response, error) {
+func CreateInsiden(in InputInsiden) (Response, error) {
 
 	var res Response
 

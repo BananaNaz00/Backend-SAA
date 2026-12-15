@@ -7,8 +7,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataAksesJalan(c *echo.Context) error {
-	result, err := models.DataAksesJalan()
+func GetAksesJalan(c *echo.Context) error {
+	result, err := models.GetAksesJalan()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}

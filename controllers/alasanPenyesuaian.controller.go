@@ -7,8 +7,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataAlasanPenyesuaian(c *echo.Context) error {
-	result, err := models.DataAlasanPenyesuaian()
+func GetAlasanPenyesuaian(c *echo.Context) error {
+	result, err := models.GetAlasanPenyesuaian()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}

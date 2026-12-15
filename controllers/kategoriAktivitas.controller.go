@@ -7,8 +7,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataKategoriAktivitas(c *echo.Context) error {
-	result, err := models.DataKategoriAktivitas()
+func GetKategoriAktivitas(c *echo.Context) error {
+	result, err := models.GetKategoriAktivitas()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}

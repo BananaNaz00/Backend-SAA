@@ -6,12 +6,12 @@ import (
 )
 
 type KondisiLingkungan struct {
-	Id              int     `json:"Id"`
-	IdLahan         int     `json:"IdLahan"`
-	NilaiPh         float64 `json:"NilaiPh"`
-	SuhuTanah       float64 `json:"SuhuTanah"`
-	KelembapanTanah float64 `json:"KelembapanTanah"`
-	Tanggal         string  `json:"Tanggal"`
+	IdKondisiLingkungan int     `json:"idKondisiLingkungan"`
+	IdLahan             int     `json:"IdLahan"`
+	NilaiPh             float64 `json:"NilaiPh"`
+	SuhuTanah           float64 `json:"SuhuTanah"`
+	KelembapanTanah     float64 `json:"KelembapanTanah"`
+	Tanggal             string  `json:"Tanggal"`
 }
 
 type InputKondisiLingkungan struct {
@@ -22,7 +22,7 @@ type InputKondisiLingkungan struct {
 	Tanggal         string  `json:"Tanggal"`
 }
 
-func DataKondisiLingkungan() (Response, error) {
+func GetKondisiLingkungan() (Response, error) {
 	var obj KondisiLingkungan
 	var arrobj []KondisiLingkungan
 	var res Response
@@ -38,7 +38,7 @@ func DataKondisiLingkungan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdLahan, &obj.NilaiPh, &obj.SuhuTanah, &obj.KelembapanTanah, &obj.Tanggal)
+		err = rows.Scan(&obj.IdKondisiLingkungan, &obj.IdLahan, &obj.NilaiPh, &obj.SuhuTanah, &obj.KelembapanTanah, &obj.Tanggal)
 		if err != nil {
 			return res, err
 		}
@@ -52,7 +52,7 @@ func DataKondisiLingkungan() (Response, error) {
 	return res, nil
 }
 
-func SimpanKondisiLingkungan(in InputKondisiLingkungan) (Response, error) {
+func CreateKondisiLingkungan(in InputKondisiLingkungan) (Response, error) {
 
 	var res Response
 

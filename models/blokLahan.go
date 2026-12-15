@@ -16,7 +16,7 @@ type InputBlokLahan struct {
 	NamaBlokLahan string `json:"namaBlokLahan"`
 }
 
-func DataBlokLahan() (Response, error) {
+func GetBlokLahan() (Response, error) {
 	var obj BlokLahan
 	var arrobj []BlokLahan
 	var res Response
@@ -46,7 +46,7 @@ func DataBlokLahan() (Response, error) {
 	return res, nil
 }
 
-func SimpanBlokLahan(in InputBlokLahan) (Response, error) {
+func CreateBlokLahan(in InputBlokLahan) (Response, error) {
 
 	var res Response
 

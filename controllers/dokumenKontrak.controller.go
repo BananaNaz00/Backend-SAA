@@ -11,8 +11,8 @@ import (
 	"github.com/labstack/echo/v5"
 )
 
-func DataDokumenKontrak(c *echo.Context) error {
-	result, err := models.DataDokumenKontrak()
+func GetDokumenKontrak(c *echo.Context) error {
+	result, err := models.GetDokumenKontrak()
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
@@ -34,7 +34,7 @@ func GetDokumenKontrakByID(c *echo.Context) error {
 	return c.JSON(http.StatusOK, result)
 }
 
-func SimpanDokumenKontrak(c *echo.Context) error {
+func CreateDokumenKontrak(c *echo.Context) error {
 	idInvestStr := c.FormValue("idInvest")
 	idInvest, _ := strconv.Atoi(idInvestStr)
 	nomorKontrak := c.FormValue("nomorKontrak")
@@ -62,7 +62,7 @@ func SimpanDokumenKontrak(c *echo.Context) error {
 	req.TanggalMulai = tanggalMulai
 	req.TanggalSelesai = tanggalSelesai
 
-	result, err := models.SimpanDokumenKontrak(req)
+	result, err := models.CreateDokumenKontrak(req)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
@@ -113,7 +113,12 @@ func UpdateDokumenKontrak(c *echo.Context) error {
 	}
 
 	idInvestStr := c.FormValue("idInvest")
-	idInvest, _ := strconv.Atoi(idInvestStr)
+	idInvest, err := strconv.Atoi(idInvestStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "idInvest tidak valid",
+		})
+	}
 	nomorKontrak := c.FormValue("nomorKontrak")
 	namaDokumen := c.FormValue("namaDokumen")
 	tanggalTandaTangan := c.FormValue("tanggalTandaTangan")
@@ -185,7 +190,9 @@ func UpdateDokumenKontrak(c *echo.Context) error {
 func DeleteDokumenKontrak(c *echo.Context) error {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil {
-		return c.JSON(http.StatusInternalServerError, err.Error())
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "ID tidak valid",
+		})
 	}
 
 	result, err := models.DeleteDokumenKontrak(id)

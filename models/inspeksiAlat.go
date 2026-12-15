@@ -6,11 +6,11 @@ import (
 )
 
 type InspeksiAlat struct {
-	Id           int    `json:"id"`
-	IdInventory  int    `json:"idInventory"`
-	IdStatusAlat int    `json:"idStatusAlat"`
-	Catatan      string `json:"catatan"`
-	CreateAt     string `json:"createAt"`
+	IdInspeksiAlat int    `json:"idInspeksiAlat"`
+	IdInventory    int    `json:"idInventory"`
+	IdStatusAlat   int    `json:"idStatusAlat"`
+	Catatan        string `json:"catatan"`
+	CreateAt       string `json:"createAt"`
 }
 
 type InputInspeksiAlat struct {
@@ -19,7 +19,7 @@ type InputInspeksiAlat struct {
 	Catatan      string `json:"catatan"`
 }
 
-func DataInspeksiAlat() (Response, error) {
+func GetInspeksiAlat() (Response, error) {
 	var obj InspeksiAlat
 	var arrobj []InspeksiAlat
 	var res Response
@@ -35,7 +35,7 @@ func DataInspeksiAlat() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdInventory, &obj.IdStatusAlat, &obj.Catatan, &obj.CreateAt)
+		err = rows.Scan(&obj.IdInspeksiAlat, &obj.IdInventory, &obj.IdStatusAlat, &obj.Catatan, &obj.CreateAt)
 		if err != nil {
 			return res, err
 		}
@@ -49,7 +49,7 @@ func DataInspeksiAlat() (Response, error) {
 	return res, nil
 }
 
-func SimpanInspeksiAlat(in InputInspeksiAlat) (Response, error) {
+func CreateInspeksiAlat(in InputInspeksiAlat) (Response, error) {
 
 	var res Response
 

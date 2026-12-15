@@ -8,12 +8,12 @@ import (
 )
 
 type PenerimaanBarang struct {
-	Id                int     `json:"idPenerimaan"`
-	IdInventory       int     `json:"idInventory"`
-	TanggalPenerimaan string  `json:"tanggalPenerimaan"`
-	NamaTokoVendor    string  `json:"namaTokoVendor"`
-	Kuantitas         float64 `json:"kuantitas"`
-	Catatan           string  `json:"catatan"`
+	IdPenerimaanBarang int     `json:"idPenerimaanBarang"`
+	IdInventory        int     `json:"idInventory"`
+	TanggalPenerimaan  string  `json:"tanggalPenerimaan"`
+	NamaTokoVendor     string  `json:"namaTokoVendor"`
+	Kuantitas          float64 `json:"kuantitas"`
+	Catatan            string  `json:"catatan"`
 }
 
 type InputPenerimaanBarang struct {
@@ -39,7 +39,7 @@ func DataPenerimaanBarang() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdInventory, &obj.TanggalPenerimaan, &obj.NamaTokoVendor, &obj.Kuantitas, &obj.Catatan)
+		err = rows.Scan(&obj.IdPenerimaanBarang, &obj.IdInventory, &obj.TanggalPenerimaan, &obj.NamaTokoVendor, &obj.Kuantitas, &obj.Catatan)
 		if err != nil {
 			return res, err
 		}

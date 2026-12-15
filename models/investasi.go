@@ -6,25 +6,25 @@ import (
 )
 
 type Investasi struct {
-	Id                int     `json:"Id"`
-	IdStatusInvestasi int     `json:"IdStatusInvestasi"`
-	IdLahan           int     `json:"IdLahan"`
-	Nominal           float64 `json:"Nominal"`
-	MetodePembayaran  string  `json:"MetodePembayaran"`
-	BuktiPembayaran   string  `json:"BuktiPembayaran"`
-	TanggalInvestasi  string  `json:"TanggalInvestasi"`
+	IdInvestasi       int     `json:"idInvestasi"`
+	IdStatusInvestasi int     `json:"idStatusInvestasi"`
+	IdLahan           int     `json:"idLahan"`
+	Nominal           float64 `json:"nominal"`
+	MetodePembayaran  string  `json:"metodePembayaran"`
+	BuktiPembayaran   string  `json:"buktiPembayaran"`
+	TanggalInvestasi  string  `json:"tanggalInvestasi"`
 }
 
 type InputInvestasi struct {
-	IdStatusInvestasi int     `json:"IdStatusInvestasi"`
-	IdLahan           int     `json:"IdLahan"`
-	Nominal           float64 `json:"Nominal"`
-	MetodePembayaran  string  `json:"MetodePembayaran"`
-	BuktiPembayaran   string  `json:"BuktiPembayaran"`
-	TanggalInvestasi  string  `json:"TanggalInvestasi"`
+	IdStatusInvestasi int     `json:"idStatusInvestasi"`
+	IdLahan           int     `json:"idLahan"`
+	Nominal           float64 `json:"nominal"`
+	MetodePembayaran  string  `json:"metodePembayaran"`
+	BuktiPembayaran   string  `json:"buktiPembayaran"`
+	TanggalInvestasi  string  `json:"tanggalInvestasi"`
 }
 
-func DataInvestasi() (Response, error) {
+func GetInvestasi() (Response, error) {
 	var obj Investasi
 	var arrobj []Investasi
 	var res Response
@@ -40,7 +40,7 @@ func DataInvestasi() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.Id, &obj.IdStatusInvestasi, &obj.IdLahan, &obj.Nominal, &obj.MetodePembayaran, &obj.BuktiPembayaran, &obj.TanggalInvestasi)
+		err = rows.Scan(&obj.IdInvestasi, &obj.IdStatusInvestasi, &obj.IdLahan, &obj.Nominal, &obj.MetodePembayaran, &obj.BuktiPembayaran, &obj.TanggalInvestasi)
 		if err != nil {
 			return res, err
 		}
@@ -54,7 +54,7 @@ func DataInvestasi() (Response, error) {
 	return res, nil
 }
 
-func SimpanInvestasi(in InputInvestasi) (Response, error) {
+func CreateInvestasi(in InputInvestasi) (Response, error) {
 
 	var res Response
 
