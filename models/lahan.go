@@ -116,7 +116,6 @@ func getKomoditasByLahanId(idLahan int) ([]komoditasItem, error) {
 }
 
 func GetLahan() (Response, error) {
-	var obj Lahan
 	var arrobj []Lahan
 	var res Response
 
@@ -131,9 +130,25 @@ func GetLahan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.IdLahan, &obj.IdAdmin, &obj.IdInvestor, &obj.IdPenanggungJawab, &obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota, &obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan, &obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi)
+		var obj Lahan                  // DIPERBAIKI: dipindah ke dalam loop agar data tiap baris tidak saling menimpa
+		var investorNull sql.NullInt64 // DITAMBAHKAN: menampung idInvestor yang bisa bernilai NULL di DB
+
+		err = rows.Scan(
+			// DIPERBAIKI: scan ke &investorNull (bukan langsung ke &obj.IdInvestor yang bertipe int)
+			&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
+			&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
+			&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
+			&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi,
+		)
 		if err != nil {
 			return res, err
+		}
+
+		// DITAMBAHKAN: konversi aman dari sql.NullInt64 ke int (0 jika NULL)
+		if investorNull.Valid {
+			obj.IdInvestor = int(investorNull.Int64)
+		} else {
+			obj.IdInvestor = 0
 		}
 
 		komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
@@ -144,23 +159,40 @@ func GetLahan() (Response, error) {
 		arrobj = append(arrobj, obj)
 	}
 
+	// DITAMBAHKAN: cek error iterasi rows
+	if err := rows.Err(); err != nil {
+		return res, err
+	}
+
 	res.Status = http.StatusOK
 	res.Message = "success"
 	res.Data = arrobj
 
 	return res, nil
 }
-
 func GetLahanById(id int) (Lahan, error) {
-	var res Response
 	var obj Lahan
+	var investorNull sql.NullInt64 // DITAMBAHKAN: menampung idInvestor yang bisa bernilai NULL di DB
 	con := db.CreateCon()
 
 	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE idLahan=?"
 
-	err := con.QueryRow(sqlStatement, id).Scan(&obj.IdLahan, &obj.IdAdmin, &obj.IdInvestor, &obj.IdPenanggungJawab, &obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota, &obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan, &obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi)
+	// DIPERBAIKI: scan ke &investorNull agar tidak error saat idInvestor di DB bernilai NULL
+	err := con.QueryRow(sqlStatement, id).Scan(
+		&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
+		&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
+		&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
+		&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi,
+	)
 	if err != nil {
 		return obj, err
+	}
+
+	// DITAMBAHKAN: isi obj.IdInvestor jika valid, atau 0 jika NULL
+	if investorNull.Valid {
+		obj.IdInvestor = int(investorNull.Int64)
+	} else {
+		obj.IdInvestor = 0
 	}
 
 	komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
@@ -168,22 +200,23 @@ func GetLahanById(id int) (Lahan, error) {
 		obj.Komoditas = komoditasList
 	}
 
-	res.Status = http.StatusOK
-	res.Message = "success"
-	res.Data = obj
-
 	return obj, nil
 }
 
 func CreateLahan(in InputLahan) (Response, error) {
 	var res Response
+	var investorNull sql.NullInt64 // DITAMBAHKAN: default Valid=false (akan tersimpan sebagai NULL di DB)
 
-	valid, err := isValidInvestor(in.IdInvestor)
-	if err != nil {
-		return res, err
-	}
-	if !valid {
-		return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+	// DIPERBAIKI: validasi investor hanya dijalankan jika IdInvestor diisi (> 0), sehingga buat lahan tanpa investor diperbolehkan
+	if in.IdInvestor > 0 {
+		valid, err := isValidInvestor(in.IdInvestor)
+		if err != nil {
+			return res, err
+		}
+		if !valid {
+			return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+		}
+		investorNull = sql.NullInt64{Int64: int64(in.IdInvestor), Valid: true} // DITAMBAHKAN: set nilai investor jika valid
 	}
 
 	con := db.CreateCon()
@@ -194,9 +227,11 @@ func CreateLahan(in InputLahan) (Response, error) {
 	if err != nil {
 		return res, err
 	}
+	defer stmt.Close() // DITAMBAHKAN: tutup prepared statement setelah selesai
 
 	result, err := stmt.Exec(
-		in.IdAdmin, in.IdInvestor, in.IdPenanggungJawab, in.IdStatusLahan,
+		// DIPERBAIKI: kirim investorNull (NULL jika kosong/0, bukan in.IdInvestor mentah)
+		in.IdAdmin, investorNull, in.IdPenanggungJawab, in.IdStatusLahan,
 		in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat,
 		in.LuasLahan, in.NilaiLahan, in.CreateBy, in.Deskripsi,
 	)
