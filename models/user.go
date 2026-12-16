@@ -232,7 +232,7 @@ func UpdateRequest(id int, in AdminUpdateRequest) (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatement := "UPDATE user SET nik=?, namaUser=?, fotoProfile=?, noKontak=?, fotoKTP=?, updateAt=NOW() WHERE idUser=?"
+	sqlStatement := "UPDATE user SET email=?, username=?, idRole=?, idStatusUser=?, updateAt=NOW() WHERE idUser=?"
 	stmt, err := con.Prepare(sqlStatement)
 
 	if err != nil {
