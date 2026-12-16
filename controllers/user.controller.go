@@ -105,37 +105,58 @@ func Login(c *echo.Context) error {
 		})
 	}
 
-	//Check Username
 	con := db.CreateCon()
 
-	var existingUsername int
-	var hashedPassword string
-	err := con.QueryRow("SELECT idUser, password FROM user WHERE username = ?", input.Username).Scan(&existingUsername, &hashedPassword)
+	var (
+		idUser       int
+		idRole       int
+		idStatusUser int
+		namaUser     sql.NullString
+		username     string
+		hashedPass   string
+	)
+
+	err := con.QueryRow(
+		"SELECT idUser, idRole, idStatusUser, namaUser, username, password FROM user WHERE username = ? AND deleteAt IS NULL",
+		input.Username,
+	).Scan(&idUser, &idRole, &idStatusUser, &namaUser, &username, &hashedPass)
+
 	if err == sql.ErrNoRows {
 		return c.JSON(http.StatusUnauthorized, map[string]string{
-			"message": "username tidak terdaftar",
+			"message": "Username tidak terdaftar atau akun sudah dihapus",
 		})
 	}
-
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": err.Error(),
 		})
 	}
 
-	//Check Password
-	errMatchPassword := bcrypt.CompareHashAndPassword([]byte(hashedPassword), []byte(input.Password))
+	// Tolak login jika akun tidak aktif (pastikan 1 sesuai ID status aktif di tabel status user)
+	if idStatusUser != 1 {
+		return c.JSON(http.StatusForbidden, map[string]string{
+			"message": "Akun tidak aktif, silakan hubungi admin",
+		})
+	}
 
+	// Check Password
+	errMatchPassword := bcrypt.CompareHashAndPassword([]byte(hashedPass), []byte(input.Password))
 	if errMatchPassword != nil {
 		return c.JSON(http.StatusUnauthorized, map[string]string{
 			"message": "Password salah",
 		})
 	}
 
-	//Create Token
+	nama := ""
+	if namaUser.Valid {
+		nama = namaUser.String
+	}
+
+	// Create Token (menyertakan idRole untuk role-based access)
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.MapClaims{
-		"sub": existingUsername,
-		"exp": time.Now().Add(time.Hour * 72).Unix(),
+		"sub":    idUser,
+		"idRole": idRole,
+		"exp":    time.Now().Add(time.Hour * 72).Unix(),
 	})
 
 	tokenstring, err := token.SignedString([]byte(os.Getenv("jwt_secret_rahasia")))
@@ -148,6 +169,12 @@ func Login(c *echo.Context) error {
 	return c.JSON(http.StatusOK, map[string]interface{}{
 		"message": "Login Berhasil!!",
 		"token":   tokenstring,
+		"user": map[string]interface{}{
+			"idUser":   idUser,
+			"idRole":   idRole,
+			"namaUser": nama,
+			"username": username,
+		},
 	})
 }
 

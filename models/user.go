@@ -27,8 +27,11 @@ type RegisterRequest struct {
 }
 
 type Login struct {
+	IdUser   int    `json:"idUser"`
+	IdRole   int    `json:"idRole"`
 	Username string `json:"username" validate:"required"`
 	Password string `json:"password" validate:"required,min=8"`
+	namaUser string `json:"namaUser"`
 }
 
 type Profile struct {
