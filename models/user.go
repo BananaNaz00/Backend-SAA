@@ -67,7 +67,10 @@ func DataUser() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idUser, idRole, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE deleteAt IS NULL"
+	sqlStatment := `SELECT idUser, idRole, idStatusUser, username, email,
+    COALESCE(nik, ''), COALESCE(namaUser, ''), COALESCE(fotoProfile, ''),
+    COALESCE(noKontak, ''), COALESCE(fotoKTP, '')
+    FROM user WHERE deleteAt IS NULL`
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
 		return res, err
@@ -93,7 +96,10 @@ func GetUserById(id int) (User, error) {
 	var obj User
 	con := db.CreateCon()
 
-	sqlStatement := "SELECT idRole, idStatusUser, username, email, nik, password, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idUser=? AND deleteAt IS NULL"
+	sqlStatement := `SELECT idRole, idStatusUser, username, email,
+    COALESCE(nik, ''), password, COALESCE(namaUser, ''),
+    COALESCE(fotoProfile, ''), COALESCE(noKontak, ''), COALESCE(fotoKTP, '')
+    FROM user WHERE idUser=? AND deleteAt IS NULL`
 
 	err := con.QueryRow(sqlStatement, id).Scan(&obj.IdRole, &obj.IdStatusUser, &obj.Username, &obj.Email, &obj.Nik, &obj.Password, &obj.NamaUser, &obj.FotoProfile, &obj.NoKontak, &obj.FotoKTP)
 
@@ -111,7 +117,14 @@ func GetInvestor() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT u.idUser, u.idStatusUser, id.idInvestor, u.username, u.email, u.nik, u.namaUser, u.fotoProfile, u.noKontak, u.fotoKTP, id.namaBank, id.nomorRekening, id.namaPemilikRekening, id.identitasLegalPDF, id.npwp FROM user u JOIN investordetail id ON id.idUser = u.idUser WHERE u.idRole = 2 AND u.deleteAt IS NULL"
+	sqlStatment := `SELECT u.idUser, u.idStatusUser, id.idInvestor, u.username, u.email,
+    COALESCE(u.nik, ''), COALESCE(u.namaUser, ''), COALESCE(u.fotoProfile, ''),
+    COALESCE(u.noKontak, ''), COALESCE(u.fotoKTP, ''),
+    COALESCE(id.namaBank, ''), COALESCE(id.nomorRekening, ''),
+    COALESCE(id.namaPemilikRekening, ''), COALESCE(id.identitasLegalPDF, ''),
+    COALESCE(id.npwp, '')
+    FROM user u JOIN investordetail id ON id.idUser = u.idUser
+    WHERE u.idRole = 2 AND u.deleteAt IS NULL`
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -140,7 +153,10 @@ func GetPenanggungJawab() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idUser, idStatusUser, username, email, nik, namaUser, fotoProfile, noKontak, fotoKTP FROM user WHERE idRole=3 AND deleteAt IS NULL"
+	sqlStatment := `SELECT idUser, idStatusUser, username, email,
+    COALESCE(nik, ''), COALESCE(namaUser, ''), COALESCE(fotoProfile, ''),
+    COALESCE(noKontak, ''), COALESCE(fotoKTP, '')
+    FROM user WHERE idRole=3 AND deleteAt IS NULL`
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {

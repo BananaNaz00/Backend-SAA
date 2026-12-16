@@ -26,7 +26,8 @@ func Init() *echo.Echo {
 	e.PUT("/user/:id", controllers.UpdateProfile)
 	e.DELETE("/user/:id", controllers.DeleteUser)
 
-	e.Static("/foto/ktp", "Foto Ktp User")
+	e.Static("/profile", "Profile")
+	e.Static("/ktp", "Foto Ktp User")
 
 	e.GET("/activitylog", controllers.GetActivityLog)
 	e.POST("/activitylog", controllers.CreateActivityLog)

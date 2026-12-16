@@ -183,118 +183,109 @@ func UpdateProfile(c *echo.Context) error {
 	id, err := strconv.Atoi(idStr)
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{
-			"message": "ID tidak valid"})
+			"message": "ID tidak valid",
+		})
 	}
+
 	nik := c.FormValue("nik")
 	namaUser := c.FormValue("namaUser")
 	noKontak := c.FormValue("noKontak")
 
-	DataLama, err := models.GetUserById(id)
+	dataLama, err := models.GetUserById(id)
 	if err != nil {
-		return c.JSON(http.StatusNotFound, map[string]string{"message": "User tidak ditemukan"})
+		return c.JSON(http.StatusNotFound, map[string]string{
+			"message": "User tidak ditemukan",
+		})
 	}
 
-	fileFotoProfile, errFile := c.FormFile("fotoProfile")
-	if errFile != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
+	uploadDirProfile := "Profile"
+	if err := os.MkdirAll(uploadDirProfile, 0755); err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"message": "Gagal membuat folder Profile",
+		})
 	}
 
-	fileFotoKtp, errFile := c.FormFile("fotoKTP")
-	if errFile != nil {
-		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
+	uploadDirKTP := "KTP"
+	if err := os.MkdirAll(uploadDirKTP, 0755); err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{
+			"message": "Gagal membuat folder Foto KTP",
+		})
 	}
 
-	// untuk membuat folder jika tidak ada
-	uploadDirProfile := "Profile/"
-
-	if _, err := os.Stat(uploadDirProfile); os.IsNotExist(err) {
-		_ = os.Mkdir(uploadDirProfile, 0755)
-	}
-	uploadDir := "Foto Ktp User/"
-	if _, err := os.Stat(uploadDir); os.IsNotExist(err) {
-		_ = os.Mkdir(uploadDir, 0755)
-	}
-
-	var pathFotoProfile string
-	var namaFotoProfile string
-
-	var pathFotoKTP string
-	var namaFotoKTP string
-
-	if err == nil {
+	pathFotoProfile := dataLama.FotoProfile
+	fileFotoProfile, errFileProfile := c.FormFile("fotoProfile")
+	if errFileProfile == nil && fileFotoProfile != nil {
 		src, err := fileFotoProfile.Open()
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Membuka File",
+				"message": "Gagal membuka file foto profil",
 			})
 		}
 
 		ext := filepath.Ext(fileFotoProfile.Filename)
-
-		namaFotoProfile = DataLama.Username + ext
-		pathFotoProfile = filepath.Join(uploadDir, namaFotoProfile)
+		namaFotoProfile := dataLama.Username + "_profile" + ext
+		pathFotoProfile = filepath.Join(uploadDirProfile, namaFotoProfile)
 
 		dst, err := os.Create(pathFotoProfile)
-
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Menyimpan File",
+				"message": "Gagal menyimpan file foto profil",
 			})
 		}
-		if _, err = io.Copy(dst, src); err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Menyalin File",
-			})
-		}
+		defer dst.Close()
 
-	} else {
-		pathFotoProfile = DataLama.FotoProfile
+		if _, err := io.Copy(dst, src); err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"message": "Gagal menyalin file foto profil",
+			})
+		}
 	}
 
-	if err == nil {
-		src, err := fileFotoKtp.Open()
+	pathFotoKTP := dataLama.FotoKTP
+	fileFotoKTP, errFileKTP := c.FormFile("fotoKTP")
+	if errFileKTP == nil && fileFotoKTP != nil {
+		src, err := fileFotoKTP.Open()
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Membuka File",
+				"message": "Gagal membuka file foto KTP",
 			})
 		}
 		defer src.Close()
 
-		ext := filepath.Ext(fileFotoKtp.Filename)
-
-		namaFotoKTP = DataLama.Username + ext
-		pathFotoKTP = filepath.Join(uploadDir, namaFotoKTP)
+		ext := filepath.Ext(fileFotoKTP.Filename)
+		namaFotoKTP := dataLama.Username + "_ktp" + ext
+		pathFotoKTP = filepath.Join(uploadDirKTP, namaFotoKTP)
 
 		dst, err := os.Create(pathFotoKTP)
-
 		if err != nil {
 			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Menyimpan File",
+				"message": "Gagal menyimpan file foto KTP",
 			})
 		}
-		if _, err = io.Copy(dst, src); err != nil {
-			return c.JSON(http.StatusInternalServerError, map[string]string{
-				"message": "Gagal Menyalin File",
-			})
-		}
+		defer dst.Close()
 
-	} else {
-		pathFotoKTP = DataLama.FotoKTP
+		if _, err := io.Copy(dst, src); err != nil {
+			return c.JSON(http.StatusInternalServerError, map[string]string{
+				"message": "Gagal menyalin file foto KTP",
+			})
+		}
 	}
 
 	profile := models.Profile{
 		Nik:         nik,
 		NamaUser:    namaUser,
 		NoKontak:    noKontak,
-		FotoKTP:     namaFotoKTP,
 		FotoProfile: pathFotoProfile,
+		FotoKTP:     pathFotoKTP,
 	}
+
 	result, err := models.EditProfile(id, profile)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": "Gagal memperbarui ke database: " + err.Error(),
 		})
 	}
+
 	return c.JSON(http.StatusOK, result)
 }
 
