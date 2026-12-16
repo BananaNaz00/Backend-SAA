@@ -77,16 +77,18 @@ func isValidInvestor(idUserInvestor int) (bool, error) {
 	var exists int
 	con := db.CreateCon()
 
-	query := `
-		SELECT COUNT(*)
-		FROM user u
-		JOIN investordetail id ON u.idUser = id.idUser
-		WHERE u.idUser = ? AND u.idRole = 2 AND u.deleteAt IS NULL
-	`
-	err := con.QueryRow(query, idUserInvestor).Scan(&exists)
+	sqlStatement := "SELECT COUNT(*) FROM user u JOIN investordetail id ON u.idUser = id.idUser WHERE u.idUser = ? AND u.idRole = 2 AND u.deleteAt IS NULL"
+	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
 		return false, err
 	}
+	defer stmt.Close()
+
+	err = stmt.QueryRow(idUserInvestor).Scan(&exists)
+	if err != nil {
+		return false, err
+	}
+
 	return exists > 0, nil
 }
 
@@ -130,11 +132,10 @@ func GetLahan() (Response, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		var obj Lahan                  // DIPERBAIKI: dipindah ke dalam loop agar data tiap baris tidak saling menimpa
-		var investorNull sql.NullInt64 // DITAMBAHKAN: menampung idInvestor yang bisa bernilai NULL di DB
+		var obj Lahan
+		var investorNull sql.NullInt64
 
 		err = rows.Scan(
-			// DIPERBAIKI: scan ke &investorNull (bukan langsung ke &obj.IdInvestor yang bertipe int)
 			&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
 			&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
 			&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
@@ -144,7 +145,6 @@ func GetLahan() (Response, error) {
 			return res, err
 		}
 
-		// DITAMBAHKAN: konversi aman dari sql.NullInt64 ke int (0 jika NULL)
 		if investorNull.Valid {
 			obj.IdInvestor = int(investorNull.Int64)
 		} else {
@@ -159,7 +159,6 @@ func GetLahan() (Response, error) {
 		arrobj = append(arrobj, obj)
 	}
 
-	// DITAMBAHKAN: cek error iterasi rows
 	if err := rows.Err(); err != nil {
 		return res, err
 	}
@@ -172,12 +171,11 @@ func GetLahan() (Response, error) {
 }
 func GetLahanById(id int) (Lahan, error) {
 	var obj Lahan
-	var investorNull sql.NullInt64 // DITAMBAHKAN: menampung idInvestor yang bisa bernilai NULL di DB
+	var investorNull sql.NullInt64
 	con := db.CreateCon()
 
 	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE idLahan=?"
 
-	// DIPERBAIKI: scan ke &investorNull agar tidak error saat idInvestor di DB bernilai NULL
 	err := con.QueryRow(sqlStatement, id).Scan(
 		&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
 		&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
@@ -188,7 +186,6 @@ func GetLahanById(id int) (Lahan, error) {
 		return obj, err
 	}
 
-	// DITAMBAHKAN: isi obj.IdInvestor jika valid, atau 0 jika NULL
 	if investorNull.Valid {
 		obj.IdInvestor = int(investorNull.Int64)
 	} else {
@@ -203,11 +200,48 @@ func GetLahanById(id int) (Lahan, error) {
 	return obj, nil
 }
 
+func GetLahanAvailable() ([]Lahan, error) {
+	var arrObj []Lahan
+	con := db.CreateCon()
+
+	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE idStatusLahan=1 AND deleteAt IS NULL"
+
+	rows, err := con.Query(sqlStatement)
+	if err != nil {
+		return arrObj, err
+	}
+	defer rows.Close()
+
+	for rows.Next() {
+		var obj Lahan
+		var investorNull sql.NullInt64
+
+		err := rows.Scan(&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab, &obj.NamaLahan, &obj.Koordinat, &obj.Kota, &obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan, &obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi)
+		if err != nil {
+			return arrObj, err
+		}
+
+		if investorNull.Valid {
+			obj.IdInvestor = int(investorNull.Int64)
+		} else {
+			obj.IdInvestor = 0
+		}
+
+		komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
+		if err == nil {
+			obj.Komoditas = komoditasList
+		}
+
+		arrObj = append(arrObj, obj)
+	}
+
+	return arrObj, nil
+}
+
 func CreateLahan(in InputLahan) (Response, error) {
 	var res Response
-	var investorNull sql.NullInt64 // DITAMBAHKAN: default Valid=false (akan tersimpan sebagai NULL di DB)
+	var investorNull sql.NullInt64
 
-	// DIPERBAIKI: validasi investor hanya dijalankan jika IdInvestor diisi (> 0), sehingga buat lahan tanpa investor diperbolehkan
 	if in.IdInvestor > 0 {
 		valid, err := isValidInvestor(in.IdInvestor)
 		if err != nil {
@@ -227,10 +261,8 @@ func CreateLahan(in InputLahan) (Response, error) {
 	if err != nil {
 		return res, err
 	}
-	defer stmt.Close() // DITAMBAHKAN: tutup prepared statement setelah selesai
 
 	result, err := stmt.Exec(
-		// DIPERBAIKI: kirim investorNull (NULL jika kosong/0, bukan in.IdInvestor mentah)
 		in.IdAdmin, investorNull, in.IdPenanggungJawab, in.IdStatusLahan,
 		in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat,
 		in.LuasLahan, in.NilaiLahan, in.CreateBy, in.Deskripsi,
@@ -291,6 +323,74 @@ func UpdateLahan(Id int, in InputLahan) (Response, error) {
 	res.Message = "success"
 	res.Data = map[string]int64{
 		"rows": rowsAffected,
+	}
+
+	return res, nil
+}
+
+func GetFotoLahanLama(idLahan int) (string, error) {
+	con := db.CreateCon()
+	var foto sql.NullString
+
+	sqlStatement := "SELECT fotoLahan FROM lahan WHERE idLahan = ? AND deleteAt IS NULL"
+	stmt, err := con.Prepare(sqlStatement)
+	if err != nil {
+		return "", err
+	}
+	defer stmt.Close()
+
+	err = stmt.QueryRow(idLahan).Scan(&foto)
+	if err != nil {
+		return "", err
+	}
+
+	if !foto.Valid {
+		return "", nil
+	}
+
+	return foto.String, nil
+}
+
+func UploadFotoLahan(idLahan int, namaFile string) (Response, error) {
+	var res Response
+
+	if idLahan <= 0 {
+		res.Status = http.StatusBadRequest
+		return res, errors.New("idLahan tidak valid")
+	}
+
+	con := db.CreateCon()
+
+	sqlStatement := "UPDATE lahan SET fotoLahan = ?, updateAt = NOW() WHERE idLahan = ? AND deleteAt IS NULL"
+	stmt, err := con.Prepare(sqlStatement)
+	if err != nil {
+		res.Status = http.StatusInternalServerError
+		return res, err
+	}
+	defer stmt.Close()
+
+	result, err := stmt.Exec(namaFile, idLahan)
+	if err != nil {
+		res.Status = http.StatusInternalServerError
+		return res, err
+	}
+
+	rowsAffected, err := result.RowsAffected()
+	if err != nil {
+		res.Status = http.StatusInternalServerError
+		return res, err
+	}
+	if rowsAffected == 0 {
+		res.Status = http.StatusNotFound
+		return res, errors.New("data lahan tidak ditemukan")
+	}
+
+	res.Status = http.StatusOK
+	res.Message = "success"
+	res.Data = map[string]interface{}{
+		"idLahan":   idLahan,
+		"fotoLahan": namaFile,
+		"rows":      rowsAffected,
 	}
 
 	return res, nil

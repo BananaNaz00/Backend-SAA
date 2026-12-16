@@ -86,7 +86,11 @@ func Init() *echo.Echo {
 	//getById
 	e.POST("/investasi", controllers.CreateInvestasi)
 	e.PUT("/investasi/:id", controllers.UpdateInvestasi)
+	e.PUT("/investasi/verifikasi/id", controllers.VerifikasiTransaksi)
 	e.DELETE("/investasi/:id", controllers.DeleteInvestasi)
+	e.POST("/investasi/buktitransfer/:id", controllers.UploadBuktiTransfer)
+
+	e.Static("/buktitransfer", "Bukti Transfer")
 
 	//investor detail
 	e.GET("/investordetail", controllers.GetInvestorDetail)
@@ -124,10 +128,14 @@ func Init() *echo.Echo {
 
 	//lahan
 	e.GET("/lahan", controllers.GetLahan)
+	e.GET("/lahanavailable", controllers.GetLahanAvailable)
 	e.POST("/lahan", controllers.CreateLahan)
 	e.GET("/lahan/:id", controllers.GetLahanById)
 	e.PUT("/lahan/:id", controllers.UpdateLahan)
 	e.DELETE("/lahan/:id", controllers.DeleteLahan)
+	e.POST("/lahan/fotolahan/:id", controllers.UploadFotoLahan)
+
+	e.Static("/fotolahan", "Foto Lahan")
 
 	//lahan status log
 	e.GET("/lahanstatuslog", controllers.GetLahanStatusLog)
