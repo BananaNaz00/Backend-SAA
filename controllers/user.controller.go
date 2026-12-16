@@ -68,6 +68,7 @@ func Register(c *echo.Context) error {
 		IdRole:   input.IdRole,
 		Username: input.Username,
 		Email:    input.Email,
+		NamaUser: input.NamaUser,
 		Password: string(hashedPassword),
 	}
 
@@ -77,7 +78,7 @@ func Register(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusBadRequest, map[string]string{"message": "gagal3"})
 	}
-	_, err = stmt.Exec(user.IdRole, defaultStatus, user.Username, user.Email, temp, string(hashedPassword), temp, temp, temp)
+	_, err = stmt.Exec(user.IdRole, defaultStatus, user.Username, user.Email, temp, string(hashedPassword), user.NamaUser, temp, temp)
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
 	}
@@ -87,6 +88,7 @@ func Register(c *echo.Context) error {
 		"user": map[string]interface{}{
 			"idRole":   user.IdRole,
 			"username": user.Username,
+			"namaUser": user.NamaUser,
 			"email":    user.Email},
 	})
 }
@@ -283,6 +285,61 @@ func UpdateProfile(c *echo.Context) error {
 	if err != nil {
 		return c.JSON(http.StatusInternalServerError, map[string]string{
 			"message": "Gagal memperbarui ke database: " + err.Error(),
+		})
+	}
+
+	return c.JSON(http.StatusOK, result)
+}
+
+func UpdateRequest(c *echo.Context) error {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": err.Error()})
+	}
+
+	var req models.AdminUpdateRequest
+	if err := c.Bind(&req); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": err.Error(),
+		})
+	}
+
+	result, err := models.UpdateRequest(id, req)
+	if err != nil {
+		return c.JSON(http.StatusInternalServerError, map[string]string{"message": err.Error()})
+	}
+
+	return c.JSON(http.StatusOK, result)
+}
+
+func ChangePassword(c *echo.Context) error {
+	idStr := c.Param("id")
+	id, err := strconv.Atoi(idStr)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "ID tidak valid",
+		})
+	}
+
+	var input models.ChangePasswordRequest
+	if err := c.Bind(&input); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": "Format data tidak valid: " + err.Error(),
+		})
+	}
+
+	if err := validate.Struct(&input); err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]interface{}{
+			"message": "Validasi gagal",
+			"error":   err.Error(),
+		})
+	}
+
+	result, err := models.ChangePassword(id, input)
+	if err != nil {
+		return c.JSON(http.StatusBadRequest, map[string]string{
+			"message": err.Error(),
 		})
 	}
 

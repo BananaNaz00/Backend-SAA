@@ -1,6 +1,7 @@
 package models
 
 import (
+	"database/sql"
 	"errors"
 	"myapp/db"
 	"net/http"
@@ -219,13 +220,17 @@ func CreateLahan(in InputLahan) (Response, error) {
 
 func UpdateLahan(Id int, in InputLahan) (Response, error) {
 	var res Response
+	var investorNul sql.NullInt64
 
-	valid, err := isValidInvestor(in.IdInvestor)
-	if err != nil {
-		return res, err
-	}
-	if !valid {
-		return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+	if in.IdInvestor > 0 {
+		valid, err := isValidInvestor(in.IdInvestor)
+		if err != nil {
+			return res, err
+		}
+		if !valid {
+			return res, errors.New("IdInvestor tidak valid atau belum terdaftar sebagai investor detail")
+		}
+		investorNul = sql.NullInt64{Int64: int64(in.IdInvestor), Valid: true}
 	}
 
 	con := db.CreateCon()
@@ -236,7 +241,7 @@ func UpdateLahan(Id int, in InputLahan) (Response, error) {
 		return res, err
 	}
 
-	result, err := stmt.Exec(in.IdAdmin, in.IdInvestor, in.IdPenanggungJawab, in.IdStatusLahan, in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat, in.LuasLahan, in.NilaiLahan, in.UpdateBy, in.Deskripsi, Id)
+	result, err := stmt.Exec(in.IdAdmin, investorNul, in.IdPenanggungJawab, in.IdStatusLahan, in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat, in.LuasLahan, in.NilaiLahan, in.UpdateBy, in.Deskripsi, Id)
 
 	if err != nil {
 		return res, err

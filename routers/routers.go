@@ -24,6 +24,8 @@ func Init() *echo.Echo {
 	e.GET("/investor", controllers.DataInvestor)
 	e.GET("/penanggungjawab", controllers.DataPenanggungJawab)
 	e.PUT("/user/:id", controllers.UpdateProfile)
+	e.PUT("/user/admin:id", controllers.UpdateRequest)
+	e.PUT("/user/password/:id", controllers.ChangePassword)
 	e.DELETE("/user/:id", controllers.DeleteUser)
 
 	e.Static("/profile", "Profile")
@@ -32,7 +34,7 @@ func Init() *echo.Echo {
 	e.GET("/activitylog", controllers.GetActivityLog)
 	e.POST("/activitylog", controllers.CreateActivityLog)
 
-	e.GET("/aksesjalan", controllers.GetActivityLog)
+	e.GET("/aksesjalan", controllers.GetAksesJalan)
 	e.GET("/akseslistrik", controllers.GetAksesListrik)
 	e.GET("/alasanpenyesuaian", controllers.GetAlasanPenyesuaian)
 
@@ -46,7 +48,7 @@ func Init() *echo.Echo {
 	//dokumen kontrak
 	e.GET("/dokumenkontrak", controllers.GetDokumenKontrak)
 	e.GET("/dokumenkontrak/:id", controllers.GetDokumenKontrakByID)
-	e.POST("/dokumenkontrak", controllers.CreateDokumenKontrak, middleware.BodyLimit(10000))
+	e.POST("/dokumenkontrak", controllers.CreateDokumenKontrak, middleware.BodyLimit(10*1024*1024))
 	e.PUT("/dokumenkontrak/:id", controllers.UpdateDokumenKontrak)
 	e.DELETE("/dokumenkontrak/:id", controllers.DeleteDokumenKontrak)
 	e.Static("/files/dokumenkontrak", "Dokumen Kontrak")
