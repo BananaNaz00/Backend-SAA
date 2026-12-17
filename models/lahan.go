@@ -24,6 +24,7 @@ type Lahan struct {
 	CreateBy          string          `json:"CreateBy"`
 	UpdateBy          string          `json:"UpdateBy"`
 	Deskripsi         string          `json:"Deskripsi"`
+	FotoLahan         string          `json:"FotoLahan"`
 	Komoditas         []komoditasItem `json:"Komoditas"`
 }
 
@@ -48,6 +49,7 @@ type InputLahan struct {
 	CreateBy          string          `json:"CreateBy"`
 	UpdateBy          string          `json:"UpdateBy"`
 	Deskripsi         string          `json:"Deskripsi"`
+	FotoLahan         string          `json:"FotoLahan"`
 	Komoditas         []komoditasItem `json:"Komoditas"`
 }
 
@@ -69,6 +71,7 @@ type DetailLahan struct {
 	CreateBy            string              `json:"CreateBy"`
 	UpdateBy            string              `json:"UpdateBy"`
 	Deskripsi           string              `json:"Deskripsi"`
+	FotoLahan           string              `json:"FotoLahan"`
 	Komoditas           []komoditasItem     `json:"Komoditas"`
 	KondisiLingkungan   []KondisiLingkungan `json:"KondisiLingkungan"`
 }
@@ -123,7 +126,7 @@ func GetLahan() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE deleteAt IS NULL"
+	sqlStatment := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi, fotoLahan FROM lahan WHERE deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatment)
 	if err != nil {
@@ -134,12 +137,13 @@ func GetLahan() (Response, error) {
 	for rows.Next() {
 		var obj Lahan
 		var investorNull sql.NullInt64
+		var fotoNull sql.NullString
 
 		err = rows.Scan(
 			&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
 			&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
 			&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
-			&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi,
+			&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi, &fotoNull,
 		)
 		if err != nil {
 			return res, err
@@ -149,6 +153,12 @@ func GetLahan() (Response, error) {
 			obj.IdInvestor = int(investorNull.Int64)
 		} else {
 			obj.IdInvestor = 0
+		}
+
+		if fotoNull.Valid {
+			obj.FotoLahan = fotoNull.String
+		} else {
+			obj.FotoLahan = ""
 		}
 
 		komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
@@ -169,18 +179,20 @@ func GetLahan() (Response, error) {
 
 	return res, nil
 }
+
 func GetLahanById(id int) (Lahan, error) {
 	var obj Lahan
 	var investorNull sql.NullInt64
+	var fotoNull sql.NullString
 	con := db.CreateCon()
 
-	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE idLahan=?"
+	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi, fotoLahan FROM lahan WHERE idLahan=?"
 
 	err := con.QueryRow(sqlStatement, id).Scan(
 		&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
 		&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
 		&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
-		&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi,
+		&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi, &fotoNull,
 	)
 	if err != nil {
 		return obj, err
@@ -192,6 +204,12 @@ func GetLahanById(id int) (Lahan, error) {
 		obj.IdInvestor = 0
 	}
 
+	if fotoNull.Valid {
+		obj.FotoLahan = fotoNull.String
+	} else {
+		obj.FotoLahan = ""
+	}
+
 	komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
 	if err == nil {
 		obj.Komoditas = komoditasList
@@ -200,31 +218,48 @@ func GetLahanById(id int) (Lahan, error) {
 	return obj, nil
 }
 
-func GetLahanAvailable() ([]Lahan, error) {
+func GetLahanAvailable() (Response, error) {
+	var res Response
 	var arrObj []Lahan
 	con := db.CreateCon()
 
-	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi FROM lahan WHERE idStatusLahan=1 AND deleteAt IS NULL"
+	sqlStatement := "SELECT idLahan, idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, updateBy, deskripsi, fotoLahan FROM lahan WHERE idStatusLahan=1 AND deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatement)
 	if err != nil {
-		return arrObj, err
+		return res, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
 		var obj Lahan
 		var investorNull sql.NullInt64
+		var fotoNull sql.NullString
 
-		err := rows.Scan(&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab, &obj.NamaLahan, &obj.Koordinat, &obj.Kota, &obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan, &obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi)
+		err := rows.Scan(
+			&obj.IdLahan, &obj.IdAdmin, &investorNull, &obj.IdPenanggungJawab,
+			&obj.IdStatusLahan, &obj.NamaLahan, &obj.Koordinat, &obj.Kota,
+			&obj.Alamat, &obj.AreaPolygon, &obj.DokumenSertifikat, &obj.LuasLahan,
+			&obj.NilaiLahan, &obj.CreateBy, &obj.UpdateBy, &obj.Deskripsi, &fotoNull,
+		)
 		if err != nil {
-			return arrObj, err
+			return res, err
 		}
 
 		if investorNull.Valid {
 			obj.IdInvestor = int(investorNull.Int64)
 		} else {
 			obj.IdInvestor = 0
+		}
+
+		if fotoNull.Valid {
+			obj.FotoLahan = fotoNull.String
+		} else {
+			obj.FotoLahan = ""
+		}
+
+		if err := rows.Err(); err != nil {
+			return res, err
 		}
 
 		komoditasList, err := getKomoditasByLahanId(obj.IdLahan)
@@ -235,7 +270,11 @@ func GetLahanAvailable() ([]Lahan, error) {
 		arrObj = append(arrObj, obj)
 	}
 
-	return arrObj, nil
+	res.Status = http.StatusOK
+	res.Message = "success"
+	res.Data = arrObj
+
+	return res, nil
 }
 
 func CreateLahan(in InputLahan) (Response, error) {
@@ -255,7 +294,7 @@ func CreateLahan(in InputLahan) (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatement := `INSERT INTO lahan (idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, deskripsi, createAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`
+	sqlStatement := `INSERT INTO lahan (idAdmin, idInvestor, idPenanggungJawab, idStatusLahan, namaLahan, koordinat, kota, alamat, areaPolygon, dokumenSertifikat, luasLahan, nilaiLahan, createBy, deskripsi, fotoLahan, createAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`
 
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
@@ -265,7 +304,7 @@ func CreateLahan(in InputLahan) (Response, error) {
 	result, err := stmt.Exec(
 		in.IdAdmin, investorNull, in.IdPenanggungJawab, in.IdStatusLahan,
 		in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat,
-		in.LuasLahan, in.NilaiLahan, in.CreateBy, in.Deskripsi,
+		in.LuasLahan, in.NilaiLahan, in.CreateBy, in.Deskripsi, in.FotoLahan,
 	)
 	if err != nil {
 		return res, err
@@ -302,13 +341,13 @@ func UpdateLahan(Id int, in InputLahan) (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatement := "UPDATE lahan SET idAdmin=?, idInvestor=?, idPenanggungJawab=?, idStatusLahan=?, namaLahan=?, koordinat=?, kota=?, alamat=?, areaPolygon=?, dokumenSertifikat=?, luasLahan=?, nilaiLahan=?, updateBy=?, deskripsi=?, updateAt=NOW() WHERE idLahan=?"
+	sqlStatement := "UPDATE lahan SET idAdmin=?, idInvestor=?, idPenanggungJawab=?, idStatusLahan=?, namaLahan=?, koordinat=?, kota=?, alamat=?, areaPolygon=?, dokumenSertifikat=?, luasLahan=?, nilaiLahan=?, updateBy=?, deskripsi=?, fotoLahan=?, updateAt=NOW() WHERE idLahan=?"
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
 		return res, err
 	}
 
-	result, err := stmt.Exec(in.IdAdmin, investorNul, in.IdPenanggungJawab, in.IdStatusLahan, in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat, in.LuasLahan, in.NilaiLahan, in.UpdateBy, in.Deskripsi, Id)
+	result, err := stmt.Exec(in.IdAdmin, investorNul, in.IdPenanggungJawab, in.IdStatusLahan, in.NamaLahan, in.Koordinat, in.Kota, in.Alamat, in.AreaPolygon, in.DokumenSertifikat, in.LuasLahan, in.NilaiLahan, in.UpdateBy, in.Deskripsi, in.FotoLahan, Id)
 
 	if err != nil {
 		return res, err

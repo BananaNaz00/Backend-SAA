@@ -34,7 +34,7 @@ type UploadTransaksi struct {
 }
 
 type Verifikasi struct {
-	idStatusPembayaran int `json:"idStatusPembayaran"`
+	IdStatusPembayaran int `json:"idStatusPembayaran"`
 }
 
 func GetInvestasi() (Response, error) {
@@ -44,20 +44,24 @@ func GetInvestasi() (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatment := "SELECT idInvest, idStatusInvestasi, idLahan, idInvestor, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi FROM investasi WHERE deleteAt IS NULL"
+	sqlStatement := "SELECT idInvest, idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi FROM investasi WHERE deleteAt IS NULL"
 
-	rows, err := con.Query(sqlStatment)
+	rows, err := con.Query(sqlStatement)
 	if err != nil {
 		return res, err
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		err = rows.Scan(&obj.IdInvestasi, &obj.IdStatusInvestasi, &obj.IdLahan, &obj.IdInvestor, &obj.Nominal, &obj.MetodePembayaran, &obj.BuktiPembayaran, &obj.TanggalInvestasi)
+		err = rows.Scan(&obj.IdInvestasi, &obj.IdStatusInvestasi, &obj.IdLahan, &obj.IdInvestor, &obj.IdStatusPembayaran, &obj.Nominal, &obj.MetodePembayaran, &obj.BuktiPembayaran, &obj.TanggalInvestasi)
 		if err != nil {
 			return res, err
 		}
 		arrobj = append(arrobj, obj)
+	}
+
+	if err := rows.Err(); err != nil {
+		return res, err
 	}
 
 	res.Status = http.StatusOK
@@ -72,7 +76,7 @@ func CreateInvestasi(in InputInvestasi) (Response, error) {
 	var res Response
 
 	con := db.CreateCon()
-	sqlStatement := "INSERT INTO investasi (idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi, createAt) VALUES (?, ?, ?, ?, ?, ?, NOW())"
+	sqlStatement := "INSERT INTO investasi (idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi, createAt) VALUES (?, ?, ?, ?,?,?, ?, ?, NOW())"
 
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
@@ -137,14 +141,14 @@ func VerifikasiTransaksi(id int, in Verifikasi) (Response, error) {
 
 	con := db.CreateCon()
 
-	sqlStatement := "UPDATE investasi SET idInvestasi=?, updateAt=NOW() WHERE idInvest=?"
+	sqlStatement := "UPDATE investasi SET idStatusPembayaran=?, updateAt=NOW() WHERE idInvest=?"
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
 		return res, err
 	}
 	defer stmt.Close()
 
-	result, err := stmt.Exec(in.idStatusPembayaran, id)
+	result, err := stmt.Exec(in.IdStatusPembayaran, id)
 
 	if err != nil {
 		return res, err

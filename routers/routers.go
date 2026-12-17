@@ -86,7 +86,7 @@ func Init() *echo.Echo {
 	//getById
 	e.POST("/investasi", controllers.CreateInvestasi)
 	e.PUT("/investasi/:id", controllers.UpdateInvestasi)
-	e.PUT("/investasi/verifikasi/id", controllers.VerifikasiTransaksi)
+	e.PUT("/investasi/verifikasi/:id", controllers.VerifikasiTransaksi)
 	e.DELETE("/investasi/:id", controllers.DeleteInvestasi)
 	e.POST("/investasi/buktitransfer/:id", controllers.UploadBuktiTransfer)
 
