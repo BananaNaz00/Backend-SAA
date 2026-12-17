@@ -177,6 +177,7 @@ func Init() *echo.Echo {
 
 	e.GET("/satuan", controllers.DataSatuan)
 
+	e.GET("/statuspembayaran", controllers.GetStatusPembayaran)
 	//penerimaan barang
 	e.GET("/penerimaanbarang", controllers.DataPenerimaanBarang)
 	e.POST("/penerimaanbarang", controllers.SimpanPenerimaanBarang)
