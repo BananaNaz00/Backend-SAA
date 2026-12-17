@@ -43,7 +43,6 @@ func GetInvestasi() (Response, error) {
 	var res Response
 
 	con := db.CreateCon()
-
 	sqlStatement := "SELECT idInvest, idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi FROM investasi WHERE deleteAt IS NULL"
 
 	rows, err := con.Query(sqlStatement)
@@ -72,11 +71,54 @@ func GetInvestasi() (Response, error) {
 }
 
 func CreateInvestasi(in InputInvestasi) (Response, error) {
-
 	var res Response
 
+	if in.IdLahan <= 0 {
+		return res, errors.New("idLahan tidak valid")
+	}
+	if in.IdInvestor <= 0 {
+		return res, errors.New("idInvestor tidak valid")
+	}
+
 	con := db.CreateCon()
-	sqlStatement := "INSERT INTO investasi (idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi, createAt) VALUES (?, ?, ?, ?,?,?, ?, ?, NOW())"
+
+	var currentInvestor sql.NullInt64
+	checkStatement := "SELECT idInvestor FROM lahan WHERE idLahan = ? AND deleteAt IS NULL"
+	checkStmt, err := con.Prepare(checkStatement)
+	if err != nil {
+		return res, err
+	}
+	defer checkStmt.Close()
+
+	err = checkStmt.QueryRow(in.IdLahan).Scan(&currentInvestor)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return res, errors.New("data lahan tidak ditemukan")
+		}
+		return res, err
+	}
+
+	if currentInvestor.Valid && currentInvestor.Int64 != 0 && currentInvestor.Int64 != int64(in.IdInvestor) {
+		return res, errors.New("lahan sudah memiliki investor lain")
+	}
+
+	var otherInvestorCount int
+	otherStatement := "SELECT COUNT(*) FROM investasi WHERE idLahan = ? AND idInvestor != ? AND deleteAt IS NULL"
+	otherStmt, err := con.Prepare(otherStatement)
+	if err != nil {
+		return res, err
+	}
+	defer otherStmt.Close()
+
+	err = otherStmt.QueryRow(in.IdLahan, in.IdInvestor).Scan(&otherInvestorCount)
+	if err != nil {
+		return res, err
+	}
+	if otherInvestorCount > 0 {
+		return res, errors.New("lahan sudah memiliki investor lain pada data investasi")
+	}
+
+	sqlStatement := "INSERT INTO investasi (idStatusInvestasi, idLahan, idInvestor, idStatusPembayaran, nominal, metodePembayaran, buktiPembayaran, tanggalInvestasi, createAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW())"
 
 	stmt, err := con.Prepare(sqlStatement)
 	if err != nil {
@@ -90,8 +132,18 @@ func CreateInvestasi(in InputInvestasi) (Response, error) {
 	}
 
 	getIdLast, err := result.LastInsertId()
-
 	if err != nil {
+		return res, err
+	}
+
+	updateLahanStatement := "UPDATE lahan SET idInvestor = ?, updateAt = NOW() WHERE idLahan = ? AND deleteAt IS NULL"
+	updateStmt, err := con.Prepare(updateLahanStatement)
+	if err != nil {
+		return res, err
+	}
+	defer updateStmt.Close()
+
+	if _, err := updateStmt.Exec(in.IdInvestor, in.IdLahan); err != nil {
 		return res, err
 	}
 
